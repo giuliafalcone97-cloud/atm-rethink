@@ -399,3 +399,7 @@ a.rig__act { text-align: center; text-decoration: none; }
   }
   .rig { width: auto; border-radius: 0; border-width: 1px 0 0; }
 }
+
+
+/* Versione per user testing: i comandi del prototipo non si vedono. */
+.rig { display: none !important; }
