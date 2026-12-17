@@ -176,11 +176,10 @@ class AppChrome extends HTMLElement {
         justify-content: space-between;
         gap: var(--space-md);
         padding: var(--space-lg) var(--space-xl);
-        /* La testa e la barra in basso stanno sullo stesso fondo della schermata: con il
-           bianco, metà telefono era bianco e metà caldo, e il taglio si leggeva come se
-           fossero due schermate diverse (Giulia, 16/12/2026). Il bianco resta quello che
-           distingue una scheda dal fondo, e solo quello. */
-        background: var(--bg);
+        /* Testata e barra delle schede sono bianche su ogni schermata, Home compresa
+           (Giulia, 16/12/2026): il caldo è il fondo del corpo della Home, dove le schede
+           bianche devono staccarsi, e non la cornice dell'app. */
+        background: var(--card);
       }
       .head--titled {
         justify-content: center;
@@ -248,11 +247,16 @@ class AppChrome extends HTMLElement {
         gap: var(--space-xl);
       }
 
+      /* Nome stabile nelle due pagine del passaggio: così la barra non si dissolve
+         insieme al contenuto, resta dov'è mentre sotto cambia la schermata. */
+      .head { view-transition-name: chrome-testata; }
+      .tabs { view-transition-name: chrome-schede; }
       .tabs {
         flex: none;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        background: var(--bg);
+        /* Bianca come la testata, su ogni schermata. */
+        background: var(--card);
         border-top: 1px solid var(--line);
         padding-bottom: var(--space-sm);
       }

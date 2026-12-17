@@ -279,12 +279,15 @@ class HomeOverview extends HTMLElement {
     go.setAttribute("aria-label", `${HOME_LABELS.nearGo}: ${stop.name}`);
     go.title = HOME_LABELS.nearGo;
     go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5"/></svg>';
+    /* La freccia sta in alto a destra, in riga con l'occhiello e non con il nome: così il
+       nome ha tutta la larghezza della scheda e una fermata che si chiama più lungo di
+       "Piazza Cinque Giornate" non va a sbattere contro il pulsante (Giulia, 16/12/2026). */
     const head = el("div", "near__head");
-    head.append(el("p", "near__name", stop.name), go);
+    head.append(el("h2", "near__title", HOME_LABELS.nearTitle), go);
     const metres = metresBetween(this.position.coords, stop.coords);
     card.append(
-      el("h2", "near__title", HOME_LABELS.nearTitle),
       head,
+      el("p", "near__name", stop.name),
       el("p", "row__note", HOME_LABELS.nearWhere(metres, stop.code)),
       list
     );
@@ -767,7 +770,7 @@ class HomeOverview extends HTMLElement {
       }
       .near__row--first .near__to { font-weight: 600; }
       .near__head { display: flex; align-items: center; gap: var(--space-md); }
-      .near__head .near__name { flex: 1; min-width: 0; }
+      .near__head .near__title { flex: 1; min-width: 0; }
       /* Un bersaglio pieno da 44px: piccolo abbastanza da non pesare come la fascia rossa
          che sta sotto, grande abbastanza da prendersi un dito. */
       .near__open {

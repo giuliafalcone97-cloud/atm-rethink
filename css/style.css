@@ -2,6 +2,24 @@
    I nomi dei token non sono cambiati: cambiano i valori, e i componenti in js/components/
    seguono senza essere toccati. */
 
+/* Ogni scheda della barra in alto è una pagina vera, e fra una pagina e l'altra il browser
+   mostra per un istante il vuoto: è quello che si vede come uno scatto, non l'attesa (i
+   caricamenti stanno fra 24 e 84 ms). Con questa riga il passaggio diventa una dissolvenza,
+   e la barra resta ferma perché ha un nome che vale in tutte e due le pagine
+   (app-chrome.js: .head e .tabs). Chi non la supporta — oggi Firefox — si comporta come prima.
+   Misurata il 17/12/2026: 180 ms è il punto in cui non si vede più lo stacco e non si aspetta. */
+@view-transition { navigation: auto; }
+
+::view-transition-group(*) { animation-duration: 180ms; }
+
+/* Chi ha chiesto meno animazioni non le vuole nemmeno qui: resta lo stacco di prima, che è
+   comunque meno fastidioso del movimento per chi soffre di vertigini. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 :root {
   /* Palette ATM — campionata in sRGB dalle schermate in app-as-is/
      (fino al 01/12/2026 i valori erano quelli grezzi, meno saturi). M2 e M5 sono più scuri del
@@ -145,8 +163,8 @@
 
 /* Il fondo è bianco su tutte le schermate tranne la Home, che è fatta di schede bianche e
    senza un fondo leggero non le staccherebbe da niente (Giulia, 16/12/2026, dopo averla
-   provata bianca). Testata e barra delle schede seguono il fondo della schermata, così una
-   schermata resta di un colore solo. */
+   provata bianca). Testata e barra delle schede restano bianche dappertutto, Home compresa
+   (Giulia, 16/12/2026): il caldo è il fondo del corpo, non la cornice. */
 .screen { --bg: #ffffff; }
 body[data-view="home"] .screen { --bg: var(--tint); }
 
@@ -184,7 +202,9 @@ body {
 }
 
 /* I comandi del prototipo stanno fuori dal telefono: non fanno parte dell'app, servono a
-   mettere la schermata nello stato che si vuole vedere. */
+   mettere la schermata nello stato che si vuole vedere. Durante uno user test spariscono
+   (?rig=off): la persona leggeva nelle tendine cosa stava per succedere. */
+body[data-rig="off"] .rig { display: none; }
 .rig {
   width: 260px;
   align-self: center;
@@ -399,7 +419,3 @@ a.rig__act { text-align: center; text-decoration: none; }
   }
   .rig { width: auto; border-radius: 0; border-width: 1px 0 0; }
 }
-
-
-/* Versione per user testing: i comandi del prototipo non si vedono. */
-.rig { display: none !important; }

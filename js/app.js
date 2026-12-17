@@ -13,6 +13,27 @@ const LABELS = {
   rides: (n) => (n === 0 ? "Nessuna" : `${n}, nessuna attivata`)
 };
 
+/* Modalità test (test/plan.md). Durante uno user test chi conduce non deve toccare niente
+   mentre la persona usa l'app: ogni task si apre con un link, e il riquadro "Comandi del
+   prototipo" sparisce dallo schermo con ?rig=off. Vale per tutta la visita, anche nelle
+   pagine dopo, perché i link in avanti si costruiscono con i loro parametri e non con
+   l'indirizzo intero; ?rig=on lo rimette. Deciso da Giulia il 16/12/2026. */
+const SETUP = new URLSearchParams(location.search);
+if (SETUP.get("rig")) sessionStorage.setItem("atm-rig", SETUP.get("rig"));
+if (sessionStorage.getItem("atm-rig") === "off") document.body.dataset.rig = "off";
+/* ?forget=1: il prototipo dimentica chi è venuto prima. Quello che resta nel telefono fra una
+   persona e l'altra falserebbe la sessione dopo: la risposta alla domanda dell'app (vale
+   mezz'ora), il carnet con la corsa attivata e quelle consumate, i preferiti, gli avvisi già
+   chiusi. Si svuota tutto e si riapre la stessa pagina senza il parametro, così ogni pezzo
+   rilegge da zero: un caricamento in più che non si vede. */
+if (SETUP.has("forget")) {
+  for (const store of [localStorage, sessionStorage]) {
+    for (const key of Object.keys(store)) if (key.startsWith("atm-prototype-")) store.removeItem(key);
+  }
+  SETUP.delete("forget");
+  location.replace(`${location.pathname}${SETUP.toString() ? `?${SETUP}` : ""}${location.hash}`);
+}
+
 if (document.body.dataset.view === "arrivals") {
   const positionPicker = document.getElementById("position-picker");
   const map = document.querySelector("stop-map");
@@ -305,12 +326,31 @@ if (document.body.dataset.view === "arrivals") {
     ready();
   });
   present.addEventListener("click", () => outcome.present());
+  /* Il gesto del varco è di chi sta provando l'app, non di chi conduce: appoggiare il
+     telefono al lettore qui è toccare il codice (Giulia, 16/12/2026). Il bottone del
+     pannello resta per le prove a mano.
+     shortcut: nell'app vera il codice non si tocca — è un appoggio, non un bottone — e
+     questo non è raggiungibile da tastiera; se la funzione diventa vera, serve un gesto
+     vero al posto del tocco. */
+  ticket.addEventListener("click", (event) => {
+    if (!present.disabled && event.composedPath().some((node) => node.classList?.contains("code"))) outcome.present();
+  });
   time.addEventListener("click", endRide);
   // Letto il carnet, la corsa comincia a valere.
   outcome.addEventListener("outcome", (event) => {
     if (tripRegistered(event.detail.state) && ticket.current?.kind === "carnet") validateRide();
   });
   ticket.addEventListener("ticket-change", ready);
+  /* Gli stati del titolo si preparano dall'indirizzo, uno per task, così durante la sessione
+     le tendine non si toccano: ?ticket=no-connection&rides=2&gate=non-letto. I valori sono
+     quelli di LABELS.ticketStates, le corse del carnet e gli id di data/validation-attempts.js. */
+  for (const [name, control] of [["ticket", picker], ["rides", ridesPicker], ["gate", attemptPicker]]) {
+    const asked = SETUP.get(name);
+    if (asked && [...control.options].some((option) => option.value === asked)) {
+      control.value = asked;
+      control.dispatchEvent(new Event("change"));
+    }
+  }
   ready();
 } else if (document.body.dataset.view === "route") {
   // Da dove si arriva: la posizione, e la fermata che si stava guardando.
