@@ -67,7 +67,7 @@ class ArrivalDetail extends HTMLElement {
       return ask;
     });
     this.shadowRoot.replaceChildren(this.styleTag(), head, this.next, ...asks, notices, this.table);
-    for (const ask of asks) ask.show(arrival);
+    for (const ask of asks) ask.show(arrival, stop);
     notices.show(arrival.line);
     this.renderNext();
     this.renderTable();

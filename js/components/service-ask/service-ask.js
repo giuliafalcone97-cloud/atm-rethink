@@ -26,7 +26,8 @@
    resta quello del servizio (U04–U07). Quando ATM dirà se e come si raccolgono, va sostituita
    la sorgente, non queste parole.
 
-   `show(arrival)` la riempie: servono la linea e la sua destinazione.
+   `show(arrival, stop)` la riempie: servono la linea e la sua destinazione; la fermata serve
+   solo a kind="passed", per nominarla nelle segnalazioni ("Fermata 15372").
 
    Autosufficiente come da spec 00 R03: JavaScript, CSS e marcatura in questo file solo,
    shadow DOM, solo token globali. */
@@ -55,7 +56,7 @@ const SERVICE_ASK_LABELS = {
   ago: (seconds) => (seconds < 60 ? "poco fa" : `${Math.round(seconds / 60)} min fa`),
   /* Una riga sola per quello che dicono gli altri: chi parla (chi è lì, non il servizio),
      i conti e quando. Due righe dicevano la stessa cosa e rubavano spazio ai passaggi. */
-  others: "Chi è alla fermata, non il servizio",
+  others: (code) => `Fermata ${code}`,
   othersOnboard: "Chi c'è a bordo, non il servizio"
 };
 
@@ -113,8 +114,11 @@ class ServiceAsk extends HTMLElement {
     if (this.arrival) this.render();
   }
 
-  show(arrival) {
+  show(arrival, stop) {
     this.arrival = arrival;
+    // Il numero della fermata, per dire di dove sono le segnalazioni (kind="passed"): a
+    // bordo non c'è una fermata da nominare.
+    this.stopCode = stop ? stop.code : null;
     // La risposta è su quel mezzo, su quella linea, in quel verso: la stessa domanda su un
     // verso diverso è un'altra domanda.
     this.key = `${this.kind}:${arrival.line}:${arrival.destination}`;
@@ -164,13 +168,21 @@ class ServiceAsk extends HTMLElement {
        e la domanda è quello che il servizio chiede in cambio. Dopo che hai risposto resta dov'è,
        con la tua risposta dentro il conto. */
     const others = othersSaid(this.kind, this.arrival, said);
-    if (others) {
+    if (others && this.kind === "passed") {
+      // Fermata [numero] - [N] sì, [N] no. (owner, 18/12/2026): il numero della fermata al
+      // posto di "Chi è alla fermata", i conti senza il quando.
+      const words = Object.entries(L.answers)
+        .filter(([id]) => others.counts[id])
+        .map(([id, word]) => `${others.counts[id]} ${word.toLowerCase()}`)
+        .join(", ");
+      box.prepend(this.el("p", "ask__others", `${SERVICE_ASK_LABELS.others(this.stopCode)} - ${words}.`));
+    } else if (others) {
       const words = Object.entries(L.answers)
         .filter(([id]) => others.counts[id])
         .map(([id, word]) => `${word} ${others.counts[id]}`)
         .join(" · ");
       box.prepend(this.el("p", "ask__others",
-        `${this.kind === "onboard" ? SERVICE_ASK_LABELS.othersOnboard : SERVICE_ASK_LABELS.others} — ${words} · ${SERVICE_ASK_LABELS.ago(others.lastMinutes * 60)}`));
+        `${SERVICE_ASK_LABELS.othersOnboard} — ${words} · ${SERVICE_ASK_LABELS.ago(others.lastMinutes * 60)}`));
     }
 
     this.shadowRoot.replaceChildren(this.styleTag(), box);

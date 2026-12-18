@@ -159,7 +159,7 @@ if (document.body.dataset.view === "arrivals") {
        Lo stato è quello del momento in cui la schermata si disegna. */
     const askNeeded = Boolean(arrival) && waitingTimeState(arrival).name !== "time-available";
     ask.hidden = !askNeeded;
-    if (askNeeded) ask.show(arrival);
+    if (askNeeded) ask.show(arrival, stop);
     timeline.show(seen, arrival && arrival.line);
     lineChips.show(stop, arrival);
     for (const list of noticeLists) list.show(stop, arrival && arrival.line);
