@@ -28,11 +28,13 @@
         <stop-arrivals>
           <arrival-line slot="context"></arrival-line>
           <line-chips slot="context"></line-chips>
-          <disruption-notices slot="notices" hidden></disruption-notices>
-          <!-- La domanda a chi è alla fermata: sta vicino alla frase che la motiva ("per ora
-               non sappiamo quando passa"), dopo gli avvisi e prima dell'elenco.
-               La mostra js/app.js, che conosce lo stato del tempo. -->
-          <service-ask slot="ask" kind="passed" hidden></service-ask>
+          <!-- Quello che si dice della linea che stai guardando sta tutto in un posto solo,
+               attaccato al suo nome: il suo avviso, quello che dicono gli altri e la domanda
+               (deciso il 17/12/2026). Gli avvisi delle altre linee della fermata restano nel
+               loro elenco, più sotto. Li riempie js/app.js. -->
+          <disruption-notices slot="about" for-line hidden></disruption-notices>
+          <service-ask slot="about" kind="passed" joined hidden></service-ask>
+          <disruption-notices slot="notices" other-lines hidden></disruption-notices>
         </stop-arrivals>
 
         <div class="sheet__foot"><a class="button" href="html/pass.html?show=1">Mostra il titolo di viaggio</a></div>
@@ -50,6 +52,7 @@
 
   <script src="data/commuter-profile.js"></script>
   <script src="data/stops-and-arrivals.js"></script>
+  <script src="data/rider-reports.js"></script>
   <script src="data/map-drawing.js"></script>
   <script src="data/network-lines.js"></script>
   <script src="data/line-stops.js"></script>

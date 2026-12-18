@@ -263,16 +263,24 @@ class StopArrivals extends HTMLElement {
       const context = document.createElement("slot");
       context.name = "context";
       context.className = "context";
-      // La domanda a chi è lì (<service-ask slot="ask">) viene dopo l'avviso e prima
-      // dell'elenco: l'ordine di moodboard/15 tiene, quello che disturba il viaggio passa
-      // davanti a una domanda.
-      const ask = document.createElement("slot");
-      ask.name = "ask";
-      ask.className = "ask";
+      /* Tutto quello che si dice della linea davanti sta in una cornice sola attaccata al suo
+         nome: il suo avviso, quello che dicono gli altri alla fermata, la domanda. Prima erano
+         tre riquadri con tre intestazioni e si leggevano come tre argomenti diversi, mentre
+         parlano tutti della stessa linea (deciso il 17/12/2026). Dentro ci vanno gli elementi
+         con slot="about", nell'ordine in cui la pagina li dichiara. */
+      const about = document.createElement("slot");
+      about.name = "about";
+      const block = document.createElement("div");
+      block.className = "about";
+      block.append(about);
       // Con `lead-only` resta solo la riga grande, con la sua fermata sotto: è quello che la
       // pagina di una linea mette in cima (style.md regola 17).
+      /* L'ordine: la linea che sei venuta a guardare con tutto quello che la riguarda, poi
+         quello che succede alle altre linee della fermata, poi l'elenco dei passaggi. Prima
+         il blocco della linea stava dopo gli avvisi di tutte le linee, e per arrivare alla
+         propria si leggevano prima quelle degli altri (17/12/2026). */
       if (this.hasAttribute("lead-only")) box.append(this.lead(ordered[0]), context);
-      else box.append(this.lead(ordered[0]), context, notices, ask, title, list);
+      else box.append(this.lead(ordered[0]), context, block, notices, title, list);
     }
     this.shadowRoot.replaceChildren(this.styleTag(), box);
     // Rifacendo le righe si perde quella che aveva il fuoco: la si ridà.
@@ -316,7 +324,10 @@ class StopArrivals extends HTMLElement {
       }
       .lead__line { color: var(--muted); font-size: var(--text-size-body); margin-top: var(--space-xs); }
       .notices { display: block; margin-bottom: var(--space-lg); }
-      .ask { display: block; margin-bottom: var(--space-lg); }
+      /* Il blocco della linea: le sue cose una sotto l'altra, vicine fra loro e staccate dal
+         resto. Niente cornice, perché una cornice vuota resterebbe disegnata quando la linea
+         non ha né avvisi né domanda: è la distanza a dire che stanno insieme. */
+      .about { display: grid; gap: var(--space-sm); margin-bottom: var(--space-md); }
       .context { display: block; margin: calc(-1 * var(--space-sm)) 0 var(--space-lg); }
       :host([lead-only]) .context { margin-bottom: 0; }
 

@@ -69,13 +69,33 @@ class DisruptionNotices extends HTMLElement {
     this.stop = stop;
     // Gli avvisi della linea che stai guardando vengono prima: con il 9 scelto, il primo
     // non può essere quello della M3 (agent test 14/12/2026, task 2). L'ordinamento è stabile.
-    this.notices = this.noticesFor(stop).sort((a, b) => (b.line === line) - (a.line === line));
+    const all = this.noticesFor(stop).sort((a, b) => (b.line === line) - (a.line === line));
+    /* `other-lines` toglie non solo gli avvisi della linea davanti, ma anche gli stessi
+       disservizi visti da un'altra linea: uno sciopero che ferma M3 e 9 è un avviso solo, e
+       sopra è già scritto, con l'elenco delle linee che tocca. Ripeterlo sotto come "Linea M3"
+       sarebbe la stessa frase due volte nella stessa schermata. */
+    this.notices = this.onlyLine ? all.filter((n) => n.line === line)
+      : this.withoutLine ? all.filter((n) => !line || !n.disruption.lines.includes(line))
+      : all;
     this.hidden = this.notices.length === 0 || (this.compact && this.dismissed);
     if (this.shadowRoot) this.render();
   }
 
   get compact() {
     return this.hasAttribute("compact");
+  }
+
+  /* Lo stesso elenco si divide in due posti: `for-line` sta sotto il nome della linea che stai
+     guardando e tiene solo i suoi avvisi, senza titolo e senza ripetere "Linea 9" — l'ha già
+     detto la riga grande sopra. `other-lines` tiene tutti gli altri, con il suo titolo, perché
+     riguardano la fermata e non la linea davanti. Deciso il 17/12/2026: tutto quello che si
+     dice della linea scelta sta in un posto solo. */
+  get onlyLine() {
+    return this.hasAttribute("for-line");
+  }
+
+  get withoutLine() {
+    return this.hasAttribute("other-lines");
   }
 
   /* La forma breve: una riga sola sulla mappa, con il primo disservizio, le linee di questa
@@ -136,13 +156,20 @@ class DisruptionNotices extends HTMLElement {
     const head = document.createElement("summary");
     const words = document.createElement("span");
     words.className = "words";
+    // U08: the cause in its own words, or the statement that it is not known — never nothing.
+    const cause = disruption.cause
+      ? text("span", "sub", this.onlyLine ? disruption.cause : DISRUPTION_LABELS.cause(disruption.cause))
+      : text("span", "sub sub--warn", DISRUPTION_LABELS.causeUnknown);
     words.append(
-      text("span", "line", DISRUPTION_LABELS.line(line)),
+      // Sotto il nome della linea il suo numero è già scritto una riga sopra: ripeterlo
+      // farebbe leggere "Linea 9" due volte di fila.
+      ...(this.onlyLine ? [] : [text("span", "line", DISRUPTION_LABELS.line(line))]),
       text("span", "what", disruption.whatHappens),
-      // U08: the cause in its own words, or the statement that it is not known — never nothing.
-      disruption.cause
-        ? text("span", "sub", DISRUPTION_LABELS.cause(disruption.cause))
-        : text("span", "sub sub--warn", DISRUPTION_LABELS.causeUnknown)
+      /* Stretti: cosa succede e perché sulla stessa riga, separati da un punto. La parola
+         "Motivo:" se ne va — il motivo si riconosce dal fatto che è lì — ma il motivo resta,
+         che è tutto quello che U08 chiede. */
+      ...(this.onlyLine ? [text("span", "sep", " · ")] : []),
+      cause
     );
     head.append(words);
     card.append(head);
@@ -162,9 +189,13 @@ class DisruptionNotices extends HTMLElement {
       return;
     }
     if (this.notices && this.notices.length > 0) {
-      const title = document.createElement("h2");
-      title.textContent = DISRUPTION_LABELS.title;
-      box.append(title, ...this.notices.map((n) => this.noticeCard(n)));
+      const cards = this.notices.map((n) => this.noticeCard(n));
+      if (this.onlyLine) box.append(...cards);
+      else {
+        const title = document.createElement("h2");
+        title.textContent = DISRUPTION_LABELS.title;
+        box.append(title, ...cards);
+      }
     }
     this.shadowRoot.replaceChildren(this.styleTag(), box);
   }
@@ -204,6 +235,14 @@ class DisruptionNotices extends HTMLElement {
       }
       .what { font-weight: 600; }
       .sub { color: var(--muted); font-size: var(--text-size-small); }
+      /* Dentro il blocco di una linea la scheda prende lo spazio che toglie ai passaggi: si
+         stringe il più possibile, e cosa succede e perché stanno su una riga sola. Resta
+         tutto quello che la spec chiede, in meno centimetri (17/12/2026). */
+      :host([for-line]) .notice { padding: 0 var(--space-sm); font-size: var(--text-size-body); }
+      :host([for-line]) summary { padding: 6px 0; gap: var(--space-sm); }
+      :host([for-line]) .words { display: block; }
+      :host([for-line]) .what, :host([for-line]) .sub { display: inline; }
+      .sep { color: var(--muted); }
       .sub--warn { color: var(--warn); }
       /* L'informazione che aiuta a decidere si legge prima del resto. */
       .more { margin: 0; color: var(--text); font-size: var(--text-size-small); font-weight: 600; }

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATM, ripensata — presentazione</title>
+  <link rel="stylesheet" href="presentazione.css">
+</head>
+<body>
+  <!-- Lo schermo è fisso: non scorre la pagina, scorre il mazzo dentro di essa. -->
+  <main class="stage" data-phone="right">
+    <div class="sfondo" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div class="telefono">
+      <iframe class="telefono__schermo" title="Il prototipo, navigabile" src="about:blank"></iframe>
+      <button class="telefono__torna" type="button">Rimetti la schermata di questo capitolo</button>
+    </div>
+
+    <div class="mazzo" tabindex="0" aria-label="Capitoli della presentazione. Usa le frecce.">
+
+      <section class="lastra" data-side="center" data-phone="right"
+               data-screen="html/home.html?position=cinque-giornate&rig=off&forget=1">
+        <div class="testo">
+          <p class="occhiello">TAG · ottobre–dicembre 2026</p>
+          <h1 class="titolone">ATM,<br>ripensata.</h1>
+          <p class="lancio">Quattro interviste. Una mattina ai tornelli in un giorno di sciopero.
+            Novantacinque recensioni. E quattro problemi.</p>
+          <p class="scorri">Scorri ↓</p>
+        </div>
+      </section>
+
+      <section class="lastra" data-side="left" data-phone="right"
+               data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off&forget=1">
+        <div class="testo">
+          <p class="occhiello">Problema 1 · 4 interviste su 4</p>
+          <h2 class="titolone">Fra quanto passa<br>il mio mezzo?</h2>
+          <blockquote>“Molto fastidioso quando mancavano 2 minuti e poi viene scritto ricalcolo.”
+            <cite>Teresa · user interview</cite></blockquote>
+          <p class="glossa">Il tempo dice 2 minuti. I 2 minuti passano, il mezzo non arriva, e al suo
+            posto compare «ricalcolo».</p>
+          <p class="dato">Il 26% dei milanesi aspetta più di venti minuti.</p>
+          <p class="risposta">Il dato ATM ce l'ha. Quello che manca è <b>quanto ci si può contare</b>.</p>
+          <ul class="punti">
+            <li>Ogni tempo dice da quanto è lì e quanto vale.</li>
+            <li>Quando il dato non tiene, l'app lo dichiara invece di mostrare un numero.</li>
+            <li>E chiede a chi è al palo quello che nessun dato misura.</li>
+          </ul>
+          <p class="azioni">
+            <button type="button" data-screen="html/arrival.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off">L'orario della linea</button>
+            <button type="button" data-prima="prima/orari-oggi.png"
+                    data-nota="L'app di oggi: la giornata srotolata riga per riga, e un bottone «Orari in PDF».">Com'è oggi</button>
+          </p>
+        </div>
+      </section>
+
+      <section class="lastra" data-side="right" data-phone="left"
+               data-screen="html/home.html?position=cinque-giornate&rig=off">
+        <div class="testo">
+          <p class="occhiello">Problema 2 · il più grosso, e non era fra le ipotesi</p>
+          <h2 class="titolone">La decisione<br>lasciata a te.</h2>
+          <blockquote>“Non sapere se si tratta di pochi minuti o di un problema che rende più
+            conveniente cambiare percorso.” <cite>Alessandra · user interview</cite></blockquote>
+          <p class="dato">Nessuna si lamenta del disservizio. Si lamentano di dover rifare il
+            viaggio da sole, in pochi minuti.</p>
+          <p class="risposta">L'app si apre su quello che succede <b>sulle tue linee</b>.</p>
+          <ul class="punti">
+            <li>L'avviso dice la causa e quanto dura.</li>
+            <li>Sta attaccato alla linea dove sei già.</li>
+          </ul>
+          <p class="azioni">
+            <button type="button" data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off">L'avviso sulla linea</button>
+            <button type="button" data-prima="prima/avvisi-oggi.png"
+                    data-nota="L'app di oggi: tutti i disservizi di Milano in un elenco, le tue linee da cercare dentro.">Com'è oggi</button>
+          </p>
+        </div>
+      </section>
+
+      <section class="lastra" data-side="left" data-phone="right"
+               data-screen="html/pass.html?show=1&gate=lettura-rapida&rig=off">
+        <div class="testo">
+          <p class="occhiello">Problema 3 · intervista, osservazione e recensioni</p>
+          <h2 class="titolone">Al varco.</h2>
+          <blockquote>“Davanti ai tornelli l'app non funziona e si finisce per pagare con la carta.”
+            <cite>recensione App Store · 1° agosto 2026</cite></blockquote>
+          <p class="dato">Il problema non è il tornello lento. È la coda. E la fa chi al varco sta
+            ancora cercando il biglietto nel telefono.</p>
+          <p class="risposta">Il titolo arriva davanti <b>da solo</b>. Un passo. Niente davanti.</p>
+          <p class="azioni">
+            <button type="button" data-screen="html/pass.html?show=1&gate=lettura-rapida&rig=off">Tornello che legge</button>
+            <button type="button" data-screen="html/pass.html?show=1&gate=non-letto&rig=off">Tornello che non legge</button>
+            <button type="button" data-screen="html/pass.html?show=1&gate=risposta-oltre-i-3-secondi&rig=off">Tornello lento</button>
+          </p>
+          <p class="come">Scegli il tornello, poi tocca il codice nel telefono: è il gesto di passare.</p>
+        </div>
+      </section>
+
+      <section class="lastra" data-side="right" data-phone="left"
+               data-screen="html/companions.html?rig=off">
+        <div class="testo">
+          <p class="occhiello">Problema 4 · intervista e recensioni</p>
+          <h2 class="titolone">Un titolo per chi<br>viaggia con te.</h2>
+          <blockquote>“Il tema magari è se non ti prende la carta o altro.” <cite>Veronica · user interview</cite></blockquote>
+          <p class="dato">Dal 1° gennaio 2026 il biglietto di carta non esiste più. Da allora ognuno
+            si paga il proprio.</p>
+          <p class="risposta">Paghi per chi viaggia con te. <b>Ognuno riceve il suo.</b></p>
+          <p class="azioni">
+            <button type="button" data-screen="html/pass.html?ticket=no-connection&rig=off">E senza rete?</button>
+          </p>
+        </div>
+      </section>
+
+      <section class="lastra" data-side="center" data-phone="hidden">
+        <div class="testo">
+          <p class="occhiello">In una frase</p>
+          <h2 class="titolone">L'app non<br>accompagna il viaggio.<br>Interviene quando<br>si rompe.</h2>
+          <p class="lancio">Per questo non ho aggiunto funzioni. Ho fatto in modo che, nel momento in
+            cui viene aperta, dica la verità su quello che sa e su quello che non sa.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="pallini" aria-label="Vai a un capitolo"></nav>
+  </main>
+
+  <dialog class="prima">
+    <img alt="L'app di ATM com'è oggi">
+    <p class="prima__nota"></p>
+    <button type="button" class="prima__chiudi">Chiudi</button>
+  </dialog>
+
+  <script src="presentazione.js"></script>
+</body>
+</html>

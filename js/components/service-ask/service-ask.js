@@ -15,10 +15,15 @@
    le segnalazioni non vengono raccolte, la risposta è registrata e basta. "Lo diciamo a chi
    aspetta" si potrà scrivere quando sarà vero.
 
-   shortcut: dietro le risposte non c'è nessun servizio e nessuna massa di segnalazioni, e
-   knowledge-base/specs/README.md §2 taglia F7 e F8 proprio per quello. Finché è così, quello
-   che si rilegge è solo la propria risposta, non quella degli altri. Quando ci sarà un dato
-   misurato o abbastanza segnalazioni, qui va l'aggregato al posto della risposta singola.
+   Sotto la domanda c'è quello che hanno detto gli altri, quando sono abbastanza (U18): non
+   un numero, ma le loro risposte contate, dichiarate per quello che sono — segnalazioni di chi
+   è lì, non una misura del servizio. Serve al pain point più grande della ricerca: sapere
+   qualcosa in più sullo stato dei mezzi proprio dove il servizio ammette di non saperlo.
+
+   shortcut: le segnalazioni degli altri sono finte e stanno in data/rider-reports.js, perché
+   dietro non c'è nessun servizio che le raccoglie; e non rientrano nel tempo di attesa, che
+   resta quello del servizio (U04–U07). Quando ATM dirà se e come si raccolgono, va sostituita
+   la sorgente, non queste parole.
 
    `show(arrival)` la riempie: servono la linea e la sua destinazione.
 
@@ -41,8 +46,15 @@ const SERVICE_ASK_LABELS = {
     thanks: "Grazie: l'abbiamo registrato."
   },
   // Quando l'hai detto: le stesse parole dell'età di un tempo, in <stop-arrivals>.
-  ago: (seconds) => (seconds < 60 ? "poco fa" : `${Math.round(seconds / 60)} min fa`)
+  ago: (seconds) => (seconds < 60 ? "poco fa" : `${Math.round(seconds / 60)} min fa`),
+  /* Una riga sola per quello che dicono gli altri: chi parla (chi è lì, non il servizio),
+     i conti e quando. Due righe dicevano la stessa cosa e rubavano spazio ai passaggi. */
+  others: "Chi è alla fermata, non il servizio"
 };
+
+/* Due segnalazioni: il minimo per dire "gli altri". Una sola sarebbe una persona sola che parla
+   con la voce del servizio, ed è proprio il numero che U05 promette di non mostrare. */
+const SERVICE_ASK_MIN_REPORTS = 2;
 
 /* Mezz'ora: più del tempo che si passa a una fermata, meno di un viaggio di ritorno. Passata,
    la domanda torna, perché nel frattempo è passato un altro mezzo. */
@@ -72,6 +84,20 @@ function recentServiceReport(key, reports = serviceReports()) {
   if (!kept || typeof kept.at !== "number") return null;
   const seconds = Math.floor((Date.now() - kept.at) / 1000);
   return seconds > SERVICE_ASK_REMEMBER_SECONDS || seconds < 0 ? null : { ...kept, seconds };
+}
+
+/* Le segnalazioni degli altri su questa linea, in questo verso, dentro la stessa mezz'ora della
+   propria risposta: contate per risposta data, più la propria se c'è. Restituisce null sotto la
+   soglia, perché sotto la soglia non c'è niente da dire. */
+function othersSaid(kind, arrival, mine) {
+  const pool = typeof MOCK_RIDER_REPORTS === "undefined" ? [] : MOCK_RIDER_REPORTS;
+  const theirs = pool.filter((r) => r.kind === kind && r.line === arrival.line
+    && r.destination === arrival.destination && r.minutesAgo * 60 <= SERVICE_ASK_REMEMBER_SECONDS);
+  const all = mine ? [...theirs, { answer: mine.answer, minutesAgo: mine.seconds / 60 }] : theirs;
+  if (all.length < SERVICE_ASK_MIN_REPORTS) return null;
+  const counts = {};
+  for (const r of all) counts[r.answer] = (counts[r.answer] || 0) + 1;
+  return { counts, total: all.length, lastMinutes: Math.min(...all.map((r) => r.minutesAgo)) };
 }
 
 class ServiceAsk extends HTMLElement {
@@ -120,7 +146,24 @@ class ServiceAsk extends HTMLElement {
         });
         answers.append(button);
       }
-      box.append(this.el("h2", "", L.question(this.arrival.line)), this.el("p", "sub", L.why), answers);
+      /* Dentro il blocco di una linea il perché è già scritto sopra, in grande: lì c'è
+         scritto che non sappiamo quando passa. Qui sarebbe una riga ripetuta. */
+      const head = [this.el("h2", "", L.question(this.arrival.line))];
+      if (!this.hasAttribute("joined")) head.push(this.el("p", "sub", L.why));
+      box.append(...head, answers);
+    }
+
+    /* Quello che dicono gli altri viene prima della domanda: è l'informazione per cui sei qui,
+       e la domanda è quello che il servizio chiede in cambio. Dopo che hai risposto resta dov'è,
+       con la tua risposta dentro il conto. */
+    const others = othersSaid(this.kind, this.arrival, said);
+    if (others) {
+      const words = Object.entries(L.answers)
+        .filter(([id]) => others.counts[id])
+        .map(([id, word]) => `${word} ${others.counts[id]}`)
+        .join(" · ");
+      box.prepend(this.el("p", "ask__others",
+        `${SERVICE_ASK_LABELS.others} — ${words} · ${SERVICE_ASK_LABELS.ago(others.lastMinutes * 60)}`));
     }
 
     this.shadowRoot.replaceChildren(this.styleTag(), box);
@@ -141,10 +184,16 @@ class ServiceAsk extends HTMLElement {
       p, h2 { margin: 0; }
       h2 { font-size: var(--text-size-section); }
       .ask { display: grid; gap: var(--space-sm); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-lg); }
+      /* joined: la scheda sta dentro il blocco di una linea, che la tiene già insieme alle
+         altre cose che si dicono di quella linea. Una cornice dentro la cornice sarebbe un
+         riquadro in più da leggere come un argomento a parte. */
+      :host([joined]) .ask { border: 0; border-radius: 0; padding: 0; gap: var(--space-xs); }
       .sub { color: var(--muted); font-size: var(--text-size-small); }
       .ask__answers { display: flex; gap: var(--space-sm); }
       .ask__answer { flex: 1; min-height: 44px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--card); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
       .ask__said { font-weight: 600; }
+      /* In grassetto: è un'altra voce, non la continuazione della propria. */
+      .ask__others { font-weight: 600; font-size: var(--text-size-small); }
       .ask__answer:focus-visible, .ask__said:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
     `;
     return style;
@@ -155,7 +204,8 @@ class ServiceAsk extends HTMLElement {
    mezz'ora si rilegge mentre una di ieri no. */
 (function checkServiceAsk() {
   for (const [kind, L] of Object.entries(SERVICE_ASK_LABELS)) {
-    if (kind === "ago") continue;
+    // In SERVICE_ASK_LABELS non ci sono solo domande: ago e others non ne sono.
+    if (!L || !L.answers) continue;
     for (const id of Object.keys(L.answers)) {
       if (!L.said[id]) console.error(`service-ask: manca la risposta "${id}" di ${kind}`);
     }
@@ -170,6 +220,28 @@ class ServiceAsk extends HTMLElement {
   for (const [what, kept, expected] of cases) {
     if (Boolean(recentServiceReport("k", { k: kept })) !== expected) {
       console.error(`service-ask: una risposta "${what}" dovrebbe ${expected ? "" : "non "}valere ancora`);
+    }
+  }
+  /* Gli altri: sotto la soglia non si dice niente, la propria risposta entra nel conto, e una
+     segnalazione più vecchia di mezz'ora non c'è più. */
+  if (typeof MOCK_RIDER_REPORTS !== "undefined") {
+    for (const r of MOCK_RIDER_REPORTS) {
+      if (!SERVICE_ASK_LABELS[r.kind]?.answers[r.answer]) {
+        console.error(`data/rider-reports.js: "${r.answer}" non è una risposta di ${r.kind}`);
+      }
+    }
+    const nove = { line: "9", destination: "Porta Genova FS" };
+    const sola = { line: "M3", destination: "Comasina" };
+    if (!othersSaid("passed", nove)) console.error("service-ask: tre segnalazioni concordi dovrebbero mostrarsi");
+    if (othersSaid("passed", sola)) console.error("service-ask: una sola segnalazione non deve mostrarsi");
+    if (!othersSaid("passed", sola, { answer: "yes", seconds: 60 })) {
+      console.error("service-ask: la propria risposta deve entrare nel conto degli altri");
+    }
+    const vecchie = othersSaid("passed", nove);
+    if (vecchie && vecchie.total !== MOCK_RIDER_REPORTS
+      .filter((r) => r.kind === "passed" && r.line === "9" && r.destination === "Porta Genova FS"
+        && r.minutesAgo * 60 <= SERVICE_ASK_REMEMBER_SECONDS).length) {
+      console.error("service-ask: nel conto entrano solo le segnalazioni dentro la mezz'ora");
     }
   }
 })();

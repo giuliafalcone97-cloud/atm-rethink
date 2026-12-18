@@ -43,7 +43,12 @@ if (document.body.dataset.view === "arrivals") {
   const ask = document.querySelector("service-ask");
   const timeline = document.querySelector("arrival-line");
   const lineChips = document.querySelector("line-chips");
-  const notices = document.querySelector("disruption-notices:not([compact])");
+  /* Due elenchi di avvisi, non uno: quello della linea davanti sta attaccato al suo nome
+     (`for-line`), gli altri restano nel loro elenco più sotto (`other-lines`). Vanno riempiti
+     tutti e due con la stessa fermata e la stessa linea: è ognuno di loro a tenersi la parte
+     che gli tocca. */
+  const noticeLists = [...document.querySelectorAll("disruption-notices:not([compact])")];
+  const notices = document.querySelector("disruption-notices[other-lines]") || noticeLists[0];
   const flag = document.querySelector("disruption-notices[compact]");
   const ticket = document.querySelector("brought-forward-ticket");
   const chrome = document.querySelector("app-chrome");
@@ -78,6 +83,12 @@ if (document.body.dataset.view === "arrivals") {
       chrome.setAttribute("back", `html/line.html?${came}`);
     }
   }
+
+  /* Il foglio si può chiedere già aperto dall'indirizzo: sheet=peek|half|full. Serve a
+     mostrare la fermata dentro un riquadro, nella presentazione, partendo da quello di cui
+     si sta parlando invece che dal foglio a metà. */
+  if (["peek", "half", "full"].includes(came.get("sheet"))) sheetAt = came.get("sheet");
+
   positionPicker.replaceChildren(...MOCK_POSITIONS.map((p) => new Option(p.label, p.id, false, p.id === came.get("position"))));
 
   function render() {
@@ -135,7 +146,7 @@ if (document.body.dataset.view === "arrivals") {
     if (askNeeded) ask.show(arrival);
     timeline.show(seen, arrival && arrival.line);
     lineChips.show(stop, arrival);
-    notices.show(stop, arrival && arrival.line);
+    for (const list of noticeLists) list.show(stop, arrival && arrival.line);
     flag.show(stop, arrival && arrival.line);
   }
 

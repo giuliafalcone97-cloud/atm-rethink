@@ -1,0 +1,240 @@
+/* La presentazione. Non riusa i token dell'app: è un'altra superficie, scura e grande.
+   L'estetica è una prima passata — da rivedere con le reference. */
+
+:root {
+  --ink: #0e131c;
+  --ink-2: #161e2b;
+  --testo: #f4f1ee;
+  --muto: #9aa8bd;
+  --accento: #ff5b1f;
+  --accento-2: #f5a800;
+  --display: "Helvetica Neue", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Dove sta il telefono: lo muove una classe sullo stage, non il JS riga per riga. */
+  --telefono-x: 26vw;
+  --telefono-s: 1;
+  --telefono-o: 1;
+}
+
+* , *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  /* Lo schermo è fisso: la pagina non scorre mai, scorre il mazzo. */
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--testo);
+  font-family: var(--display);
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage { position: relative; height: 100%; width: 100%; overflow: hidden; }
+
+/* ---- sfondo dinamico: tre macchie che si spostano piano ---- */
+
+.sfondo { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--ink); }
+.sfondo span {
+  position: absolute;
+  width: 70vmax; height: 70vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .5;
+  will-change: transform;
+}
+.sfondo span:nth-child(1) { background: radial-gradient(circle, var(--accento) 0%, transparent 62%); top: -28vmax; left: -18vmax; animation: deriva-a 26s ease-in-out infinite alternate; }
+.sfondo span:nth-child(2) { background: radial-gradient(circle, #2b4f8f 0%, transparent 62%); bottom: -32vmax; right: -16vmax; animation: deriva-b 32s ease-in-out infinite alternate; }
+.sfondo span:nth-child(3) { background: radial-gradient(circle, var(--accento-2) 0%, transparent 60%); top: 30%; left: 55%; opacity: .22; animation: deriva-c 40s ease-in-out infinite alternate; }
+.sfondo::after {
+  /* grana: toglie la plastica alle sfumature */
+  content: "";
+  position: absolute; inset: 0;
+  opacity: .32;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+@keyframes deriva-a { to { transform: translate3d(14vw, 10vh, 0) scale(1.15); } }
+@keyframes deriva-b { to { transform: translate3d(-12vw, -8vh, 0) scale(1.2); } }
+@keyframes deriva-c { to { transform: translate3d(-18vw, 12vh, 0) scale(.85); } }
+
+/* ---- il telefono, uno solo, che passa da un lato all'altro ---- */
+
+.telefono {
+  position: absolute;
+  top: 50%; left: 50%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transform: translate(calc(-50% + var(--telefono-x)), -50%) scale(var(--telefono-s));
+  opacity: var(--telefono-o);
+  transition: transform .75s cubic-bezier(.65, 0, .35, 1), opacity .45s ease;
+}
+.telefono__schermo {
+  width: 390px;
+  height: min(844px, 86vh);
+  border: 0;
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 0 0 10px #05070b, 0 0 0 11px #2c3850, 0 40px 90px -20px rgba(0,0,0,.8);
+}
+.telefono__torna {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06);
+  color: var(--muto);
+  font: 500 12px/1 var(--display);
+  letter-spacing: .02em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.telefono:hover .telefono__torna, .telefono__torna:focus-visible { opacity: 1; }
+.telefono__torna:hover { color: var(--testo); border-color: rgba(255,255,255,.4); }
+
+.stage[data-phone="right"]  { --telefono-x:  26vw; --telefono-s: 1;   --telefono-o: 1; }
+.stage[data-phone="left"]   { --telefono-x: -26vw; --telefono-s: 1;   --telefono-o: 1; }
+.stage[data-phone="hidden"] { --telefono-x:   0;   --telefono-s: .82; --telefono-o: 0; }
+.stage[data-phone="hidden"] .telefono { pointer-events: none; }
+
+/* ---- il mazzo che scorre ---- */
+
+.mazzo {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+.mazzo::-webkit-scrollbar { display: none; }
+
+.lastra {
+  height: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  padding: 0 5vw;
+}
+.lastra[data-side="left"]   { justify-content: flex-start; }
+.lastra[data-side="right"]  { justify-content: flex-end; }
+/* Il testo è sempre allineato a sinistra, anche quando il blocco sta in mezzo allo schermo:
+   centrato si legge peggio e perde il filo da una riga all'altra (scelta del 18/12/2026). */
+.lastra[data-side="center"] { justify-content: center; }
+/* Centrato vuol dire in mezzo allo spazio libero: col telefono acceso metà schermo non c'è. */
+.lastra[data-side="center"][data-phone="right"] { justify-content: flex-start; padding-right: 46vw; }
+.lastra[data-side="center"][data-phone="left"]  { justify-content: flex-end;   padding-left:  46vw; }
+
+.testo {
+  width: min(620px, 46vw);
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .6s ease .1s, transform .7s cubic-bezier(.2, .8, .2, 1) .1s;
+}
+.lastra[data-side="center"] .testo { width: min(820px, 100%); }
+.lastra.viva .testo { opacity: 1; transform: none; }
+
+/* ---- tipografia ---- */
+
+.occhiello {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accento);
+}
+.titolone {
+  margin: 0 0 24px;
+  font-size: clamp(32px, 3.4vw, 52px);
+  line-height: .96;
+  letter-spacing: -.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+h1.titolone { font-size: clamp(46px, 6vw, 96px); }
+.lancio { margin: 0 0 20px; font-size: clamp(16px, 1.3vw, 21px); line-height: 1.45; color: var(--muto); }
+blockquote {
+  margin: 0 0 20px;
+  padding-left: 18px;
+  border-left: 3px solid var(--accento);
+  font-size: clamp(17px, 1.45vw, 23px);
+  line-height: 1.35;
+  font-style: italic;
+}
+blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muto); }
+.glossa { margin: -8px 0 22px; font-size: clamp(14px, 1.05vw, 17px); line-height: 1.45; color: var(--muto); }
+.dato { margin: 0 0 22px; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.5; color: var(--muto); }
+.risposta { margin: 0 0 14px; font-size: clamp(19px, 1.7vw, 28px); line-height: 1.25; letter-spacing: -.015em; }
+.risposta b { color: var(--accento-2); font-weight: 700; }
+.punti { margin: 0 0 24px; padding: 0; list-style: none; display: grid; gap: 7px; }
+.punti li { position: relative; padding-left: 20px; font-size: clamp(14px, 1.05vw, 17px); color: var(--muto); }
+.punti li::before { content: "—"; position: absolute; left: 0; color: var(--accento); }
+.scorri { margin: 34px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muto); animation: respiro 2.4s ease-in-out infinite; }
+@keyframes respiro { 50% { opacity: .35; } }
+
+.azioni { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.azioni button {
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.05);
+  color: var(--testo);
+  font: 600 13px/1 var(--display);
+  letter-spacing: .01em;
+  padding: 11px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.azioni button:hover { background: var(--accento); border-color: var(--accento); transform: translateY(-1px); }
+.azioni button:focus-visible, .pallini button:focus-visible, .telefono__torna:focus-visible,
+.prima__chiudi:focus-visible { outline: 2px solid var(--accento-2); outline-offset: 3px; }
+
+/* ---- i pallini ---- */
+
+.pallini {
+  position: absolute;
+  z-index: 3;
+  left: 50%; bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+.pallini button {
+  width: 9px; height: 9px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.26);
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+.pallini button[aria-current="true"] { background: var(--accento); transform: scale(1.5); }
+
+/* ---- com'è oggi ---- */
+
+.prima { border: 0; padding: 0; background: transparent; max-width: 92vw; max-height: 92vh; }
+.prima::backdrop { background: rgba(5, 7, 11, .88); }
+.prima img { display: block; max-width: 92vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 30px 80px -20px #000; }
+.prima__nota { margin: 14px auto 0; max-width: 60ch; text-align: center; font-size: 14px; color: var(--muto); }
+.prima__chiudi {
+  display: block; margin: 16px auto 0;
+  border: 1px solid rgba(255,255,255,.3); background: transparent; color: var(--testo);
+  font: 600 13px/1 var(--display); padding: 11px 18px; border-radius: 999px; cursor: pointer;
+}
+
+/* ---- schermi stretti: il telefono non ci sta accanto al testo ---- */
+
+@media (max-width: 1100px) {
+  .telefono { display: none; }
+  .testo, .lastra[data-side="center"] .testo { width: min(46ch, 90vw); }
+  .lastra { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfondo span { animation: none; }
+  .scorri { animation: none; }
+  .telefono, .testo, .azioni button, .pallini button { transition: none; }
+  .testo { opacity: 1; transform: none; }
+}
+
+/* La riga che dice cosa fare col telefono dopo aver premuto un bottone. */
+.come { margin: 10px 0 0; font-size: 13px; color: var(--muto); }
