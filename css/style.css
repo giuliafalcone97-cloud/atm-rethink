@@ -280,17 +280,6 @@ h1 {
   border-radius: 2px;
   background: var(--accent);
 }
-/* Il titolo resta a portata mentre gli arrivi scorrono. */
-.sheet__foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin: 0 calc(-1 * var(--space-lg)) calc(-1 * var(--space-xl));
-  padding: var(--space-md) var(--space-lg) var(--space-lg);
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-}
 .sheet__grip:active { cursor: grabbing; }
 
 /* La testata del foglio sono le schede delle fermate (moodboard/18): una al centro, il bordo
