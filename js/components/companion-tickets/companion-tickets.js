@@ -1,8 +1,10 @@
 /* <companion-tickets> — U14 of knowledge-base/specs/companion-ticket-transfer.md.
 
    One person pays for the people travelling with them, and each of those people ends up
-   holding their own valid ticket. Reads MOCK_COMPANIONS (data/companion-tickets.js) and
-   MOCK_FARE_RULES (data/fare-rules.js).
+   holding their own valid ticket. The app never asks who they are: you say how many tickets,
+   and where each one is to go (owner, 18/12/2026 — "come fa a sapere che vuoi pagare per
+   qualcuno che si chiama Paolo Bicci?"). Reads MOCK_FARE_RULES (data/fare-rules.js) and
+   MOCK_DELIVERY_FAILS_AT (data/companion-tickets.js).
 
    The payment itself is out of scope (README §9 · foundation.md §1): pressing the button
    renders the state after a payment that has gone through, and no payment means is
@@ -15,26 +17,21 @@
 
 const COMPANION_LABELS = {
   intro: (type) => `Paghi tu, e ognuno riceve il suo ${type.toLowerCase()}.`,
-  recipientPrefix: "Il biglietto arriva su",
-  noTicket: "Nessun biglietto",
-  addContact: "Aggiungi un recapito",
-  saveContact: "Salva",
-  others: "Altri biglietti",
-  othersNote: "Per chi non è in elenco, senza nome.",
+  others: "Quanti biglietti",
+  othersNote: "Uno per ogni persona con te. Senza nome.",
   more: "Un biglietto in più",
   fewer: "Un biglietto in meno",
   contactOf: (n) => `Dove arriva il biglietto ${n}`,
   contact: "Dove arriva il biglietto",
   contactHint: "Telefono o email",
   contactWrong: "Scrivi un numero di telefono o un'email.",
-  beforePaying: "Per chi non ha un recapito non viene emesso nulla e non paghi nulla.",
   limit: (max) => `Le regole tariffarie permettono di pagare per ${max} persone alla volta. Togline una per continuare.`,
   price: (cents) => `€ ${(cents / 100).toFixed(2).replace(".", ",")}`,
   pay: (n, price) => `Paga ${n === 1 ? "1 biglietto" : `${n} biglietti`} · ${price}`,
-  payNone: "Scegli per chi pagare",
+  payNone: "Scegli quanti biglietti",
   issuedTitle: "Biglietti emessi",
   issuedIntro: "Ognuno usa il suo biglietto dal proprio telefono: nessuno paga di nuovo al tornello.",
-  issuedOther: (n) => `Altro biglietto ${n}`,
+  issuedOther: (n) => `Biglietto ${n}`,
   delivered: (where) => `Consegnato su ${where}`,
   notDelivered: (where) => `Non consegnato su ${where}`,
   notDeliveredNote: "Il biglietto è emesso ma non è arrivato. Riprova, o cambia il recapito.",
@@ -54,10 +51,14 @@ const unbroken = (text) => text.replaceAll(" ", " ");
 
 class CompanionTickets extends HTMLElement {
   connectedCallback() {
-    this.companions = MOCK_COMPANIONS.map((c) => ({ ...c }));
     this.ticket = MOCK_FARE_RULES.companionTicket;
     this.max = MOCK_FARE_RULES.maxCompanionsPerPayment;
     this.start();
+    /* Nella presentazione lo schermo non deve partire vuoto: tickets=N parte con N
+       biglietti già chiesti, da riempire. Vale solo all'apertura: "Paga per altre
+       persone" riporta a zero. */
+    const asked = Number(new URLSearchParams(location.search).get("tickets"));
+    if (Number.isInteger(asked) && asked >= 1 && asked <= 9) this.others = Array(asked).fill("");
     this.attachShadow({ mode: "open" });
     this.render();
   }
@@ -65,25 +66,16 @@ class CompanionTickets extends HTMLElement {
   /* Nessuno è scelto in partenza: un pagamento pronto che nessuno ha chiesto è un costo a sorpresa. */
   start() {
     this.paid = null;
-    this.selected = new Set();
-    // I biglietti per chi non è in elenco: senza nome, ognuno con il suo recapito (U14).
+    // Un biglietto per ogni persona con te: senza nome, ognuno con il suo recapito (U14).
     this.others = [];
-    this.adding = null;
   }
 
   get count() {
-    return this.selected.size + this.others.length;
+    return this.others.length;
   }
 
   get overLimit() {
     return this.max !== null && this.count > this.max;
-  }
-
-  toggle(name) {
-    if (this.selected.has(name)) this.selected.delete(name);
-    else this.selected.add(name);
-    this.render();
-    this.focusOn(`[data-name="${name}"]`);
   }
 
   step(by) {
@@ -108,10 +100,11 @@ class CompanionTickets extends HTMLElement {
       this.focusOn(`[data-other="${missing}"]`);
       return;
     }
-    this.paid = [
-      ...this.companions.filter((c) => c.canReceive && this.selected.has(c.name)),
-      ...this.others.map((contact, i) => ({ name: COMPANION_LABELS.issuedOther(i + 1), recipient: contact.trim() }))
-    ];
+    this.paid = this.others.map((contact, i) => ({
+      name: COMPANION_LABELS.issuedOther(i + 1),
+      recipient: contact.trim(),
+      deliveryFails: i + 1 === MOCK_DELIVERY_FAILS_AT
+    }));
     this.render();
     this.toTop();
   }
@@ -176,52 +169,6 @@ class CompanionTickets extends HTMLElement {
     this.shadowRoot.replaceChildren(this.styleTag(), this.paid ? this.issuedView() : this.selectView());
   }
 
-  personRow(c) {
-    const L = COMPANION_LABELS;
-    const li = this.el("li", "row" + (c.canReceive ? "" : " row--blocked"));
-    const check = this.el("input", "");
-    check.type = "checkbox";
-    check.checked = this.selected.has(c.name);
-    check.disabled = !c.canReceive;
-    check.dataset.name = c.name;
-    check.id = `pick-${c.name.replace(/\s+/g, "-")}`;
-    check.addEventListener("change", () => this.toggle(c.name));
-
-    const label = this.el("label", "row__label");
-    label.setAttribute("for", check.id);
-    label.append(
-      this.el("span", "name", `${c.name} · ${c.relation}`),
-      c.canReceive
-        ? this.el("span", "sub", `${L.recipientPrefix} ${unbroken(c.recipient)}`)
-        : this.el("span", "sub sub--warn", `${L.noTicket}: ${c.cannotReceiveReason}`)
-    );
-    li.append(check, label);
-    if (c.canReceive) return li;
-
-    const more = this.el("div", "row__more");
-    if (this.adding !== c.name) {
-      more.append(this.button("link", L.addContact, () => {
-        this.adding = c.name;
-        this.render();
-        this.focusOn(".row__more input");
-      }));
-    } else {
-      const { box, input } = this.field(L.contact, "");
-      const save = () => {
-        if (!this.checkField(input)) return input.focus();
-        Object.assign(c, { recipient: input.value.trim(), canReceive: true });
-        this.adding = null;
-        this.selected.add(c.name);
-        this.render();
-        this.focusOn(`[data-name="${c.name}"]`);
-      };
-      input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
-      more.append(box, this.button("action action--quiet", L.saveContact, save));
-    }
-    li.append(more);
-    return li;
-  }
-
   othersBox() {
     const L = COMPANION_LABELS;
     const box = this.el("div", "others");
@@ -252,11 +199,8 @@ class CompanionTickets extends HTMLElement {
   selectView() {
     const L = COMPANION_LABELS;
     const box = document.createElement("div");
-    const list = document.createElement("ul");
-    list.append(...this.companions.map((c) => this.personRow(c)));
-    box.append(this.el("p", "muted", L.intro(this.ticket.type)), list, this.othersBox());
+    box.append(this.el("p", "muted", L.intro(this.ticket.type)), this.othersBox());
 
-    if (this.companions.some((c) => !c.canReceive)) box.append(this.el("p", "told", L.beforePaying));
     if (this.overLimit) box.append(this.el("p", "told told--warn", L.limit(this.max)));
 
     const pay = this.button("action", this.count === 0 ? L.payNone : L.pay(this.count, L.price(this.count * this.ticket.priceCents)), () => this.pay());
@@ -308,38 +252,12 @@ class CompanionTickets extends HTMLElement {
         gap: var(--space-sm);
       }
 
-      .row {
-        position: relative;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius-lg);
-        padding: var(--space-md) var(--space-lg);
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: var(--space-md);
-        align-items: start;
-      }
-      .row--blocked { border-style: dashed; }
-      .row > input {
-        margin: 0;
-        width: var(--control-size);
-        height: var(--control-size);
-        accent-color: var(--accent);
-      }
-      .row__label { display: grid; gap: var(--space-xs); min-width: 0; }
-      /* Si tocca tutta la scheda, non solo il quadratino (style.md regola 6). */
-      .row:not(.row--blocked) .row__label::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
-      .row:has(input:checked) { border-color: var(--accent); }
-      .row:has(> input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
       .name { font-weight: 600; }
       .sub { color: var(--muted); font-size: var(--text-size-small); overflow-wrap: anywhere; }
       .sub--warn { color: var(--warn); }
       .sub--ok { color: var(--ok); }
 
-      .row__more { grid-column: 2; display: grid; gap: var(--space-sm); justify-items: start; }
-      .row__more > * { width: 100%; }
-      .link { width: auto; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; }
-      .link:focus-visible, .stepper button:focus-visible, .action:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+      .stepper button:focus-visible, .action:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
       .others { display: grid; gap: var(--space-md); margin-bottom: var(--space-lg); padding: var(--space-md) var(--space-lg); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
       .others__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
@@ -395,15 +313,10 @@ class CompanionTickets extends HTMLElement {
   }
 }
 
-// Self-check: a companion marked as reachable but with no recipient would be a ticket
-// issued with nowhere to go, which U14 forbids.
-for (const c of MOCK_COMPANIONS) {
-  if (c.canReceive && !isContact(c.recipient || "")) {
-    console.error(`data/companion-tickets.js: "${c.name}" può ricevere il biglietto ma non ha un recapito`);
-  }
-  if (!c.canReceive && !c.cannotReceiveReason) {
-    console.error(`data/companion-tickets.js: "${c.name}" non può ricevere il biglietto, ma il motivo non è scritto`);
-  }
+// Self-check: la consegna che fallisce deve toccare un biglietto che esiste davvero,
+// se no il ramo "non consegnato" non si vede mai nel prototipo.
+if (!Number.isInteger(MOCK_DELIVERY_FAILS_AT) || MOCK_DELIVERY_FAILS_AT < 1) {
+  console.error("data/companion-tickets.js: MOCK_DELIVERY_FAILS_AT non è il numero di un biglietto");
 }
 for (const [text, want] of [["+39 340 778 2210", true], ["a@b.it", true], ["", false], ["a@b", false], ["12 34", false], ["ciao", false]]) {
   if (isContact(text) !== want) console.error(`companion-tickets: "${text}" come recapito è giudicato male`);

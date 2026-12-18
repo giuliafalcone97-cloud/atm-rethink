@@ -39,7 +39,7 @@ const HOME_LABELS = {
   nowWhat: (lines, what) => `${lines}: ${what[0].toLowerCase()}${what.slice(1)}`,
   nowCauseUnknown: "Non si sa ancora perché",
   nowAll: "Vedi tutti gli avvisi",
-  nearWhere: (metres, code) => `${metres < 20 ? "Sei qui" : metres < 1000 ? `A ${Math.round(metres / 10) * 10} m da te` : `A ${(metres / 1000).toFixed(1)} km da te`} · Palo ${code}`,
+  nearWhere: (metres, code) => `${metres < 20 ? "Sei qui" : metres < 1000 ? `A ${Math.round(metres / 10) * 10} m da te` : `A ${(metres / 1000).toFixed(1)} km da te`} · Pensilina ${code}`,
   nearTowards: (destination) => `per ${destination}`,
   nearNone: "Per ora nessuna linea ha un tempo affidabile.",
   minutesUnit: "min",

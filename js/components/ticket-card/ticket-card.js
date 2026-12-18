@@ -31,6 +31,10 @@ const TICKET_CARD_LABELS = {
   ridesNone: "Nessuna corsa rimasta",
   zones: (zones) => `Zone ${zones}`,
   month: (date) => new Date(`${date}T12:00`).toLocaleDateString("it-IT", { month: "long", year: "numeric" }),
+  /* shortcut: la pagina web non può alzare la luminosità dello schermo, quindi la seconda
+     riga promette una cosa che solo l'app vera fa; toglierla o implementarla quando l'app
+     è nativa. */
+  howTo: "Tieni il codice a una decina di centimetri dal lettore.\nLo schermo si illumina da solo.",
   validUntil: (date) => `Valido fino al ${date.split("-").reverse().join("/")}`,
   holder: (name) => `Intestato a ${name}`
 };
@@ -160,12 +164,14 @@ class TicketCard extends HTMLElement {
       });
       card.append(activate, text("p", "sub", L.noRideSpent));
     }
-    card.append(text("p", "sub meta", [
+    // Nello spazio lasciato libero dall'intestazione: come si mostra il codice (owner,
+    // 18/12/2026). Niente banner, che fermerebbe la mano a metà strada verso il lettore.
+    if (ready) card.append(text("p", "sub how", L.howTo));
+
+    this.shadowRoot.replaceChildren(this.styleTag(), card, text("p", "sub meta", [
       L.holder(pass.holder),
       L.validUntil(pass.validUntil)
     ].join("\n")));
-
-    this.shadowRoot.replaceChildren(this.styleTag(), card);
     // Le tacche del biglietto stanno all'altezza della riga da strappare, che dipende dalla testata.
     if (this.cutWatch) this.cutWatch.disconnect();
     this.cutWatch = new ResizeObserver(() => card.style.setProperty("--cut", `${head.offsetTop + head.offsetHeight}px`));
@@ -176,7 +182,7 @@ class TicketCard extends HTMLElement {
     const style = document.createElement("style");
     style.textContent = `
       *, *::before, *::after { box-sizing: border-box; }
-      :host { display: block; }
+      :host { display: flex; flex-direction: column; }
       p, h2 { margin: 0; }
       .card {
         /* La superficie scura della funzione: gli stessi nomi dei token, i valori della
@@ -187,7 +193,7 @@ class TicketCard extends HTMLElement {
         --text: var(--ink-text);
         --muted: var(--ink-muted);
         --warn: var(--ink-warn);
-        height: 100%;
+        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -240,7 +246,9 @@ class TicketCard extends HTMLElement {
       .kind svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
       .name { font-size: var(--text-size-head); font-weight: var(--weight-title); line-height: 1.2; letter-spacing: var(--tracking-title); }
       .sub { color: var(--muted); font-size: var(--text-size-small); }
-      .meta { white-space: pre-line; margin-top: auto; padding-top: var(--space-sm); }
+      .how { white-space: pre-line; margin-top: auto; padding-top: var(--space-md); }
+      /* Intestazione e scadenza stanno fuori dalla carta: non servono al lettore. */
+      .meta { white-space: pre-line; padding: var(--space-sm) var(--space-lg) 0; text-align: center; }
       /* Il lettore vuole scuro su bianco: il fondo del codice non segue la superficie. */
       .code { width: 100%; max-width: 224px; margin-top: var(--space-xs); padding: var(--space-md); background: var(--ink-text); border-radius: var(--radius-md); }
       .code:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

@@ -14,9 +14,10 @@
 
 const CAROUSEL_LABELS = {
   group: "Fermate vicine: scorri per cambiare fermata",
+  alone: "La fermata che hai cercato",
   nearest: "La fermata più vicina a te",
   other: (n) => `${n}ª fermata più vicina`,
-  sign: (code) => `Palo ${code}`,
+  sign: (code) => `Pensilina ${code}`,
   // Sotto i venti metri la distanza non è un'informazione: è dire a qualcuno che è dove è.
   distance: (m) => (m < 20 ? "Sei qui" : m < 1000 ? `${Math.round(m)} m da te` : `${(m / 1000).toFixed(1)} km da te`),
   open: "Orari",
@@ -69,7 +70,9 @@ class StopCarousel extends HTMLElement {
     if (rebuilt) {
       this.signature = signature;
       this.items = ordered;
-      this.track.replaceChildren(...ordered.map((o, i) => this.card(o, i)));
+      this.track.replaceChildren(...ordered.map((o, i) => this.card(o, i, ordered.length)));
+      // Una fermata sola non è una fila da scorrere, e non è detto che sia la più vicina.
+      this.track.setAttribute("aria-label", ordered.length === 1 ? CAROUSEL_LABELS.alone : CAROUSEL_LABELS.group);
     }
     const index = Math.max(0, ordered.findIndex((o) => o.stop.id === selectedId));
     const moved = index !== this.current;
@@ -78,7 +81,7 @@ class StopCarousel extends HTMLElement {
     if (rebuilt || moved) this.settle(!rebuilt);
   }
 
-  card({ stop, metres }, index) {
+  card({ stop, metres }, index, total) {
     const card = document.createElement("article");
     card.className = "card";
     const text = (tag, cls, value) => {
@@ -122,7 +125,7 @@ class StopCarousel extends HTMLElement {
     card.append(
       star,
       plan,
-      text("p", "eyebrow", index === 0 ? CAROUSEL_LABELS.nearest : CAROUSEL_LABELS.other(index + 1)),
+      text("p", "eyebrow", total === 1 ? CAROUSEL_LABELS.alone : index === 0 ? CAROUSEL_LABELS.nearest : CAROUSEL_LABELS.other(index + 1)),
       name,
       text("p", "place", stop.place),
       text("p", "place", `${CAROUSEL_LABELS.distance(metres)} · ${CAROUSEL_LABELS.sign(stop.code)}`),
@@ -214,6 +217,8 @@ class StopCarousel extends HTMLElement {
         border-radius: var(--radius-lg);
         padding: var(--space-md) var(--space-lg);
       }
+      /* Da sola occupa tutta la larghezza: il bordo tagliato direbbe che ce n'è un'altra. */
+      .card:only-child { width: 100%; }
       .star { position: absolute; right: 0; top: 0; }
       .plan { position: absolute; right: 0; top: 44px; display: grid; place-items: center; width: 44px; height: 44px; }
       .plan svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

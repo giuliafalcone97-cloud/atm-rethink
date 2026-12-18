@@ -27,10 +27,10 @@
    shadow DOM, solo token globali. */
 
 const MAP_LABELS = {
-  nearest: "Vai al palo più vicino",
+  nearest: "Vai alla pensilina più vicina",
   fit: "Inquadra tutte le fermate",
   you: "Sei qui",
-  sign: (code) => `Palo ${code}`,
+  sign: (code) => `Pensilina ${code}`,
   back: "Torna alla fermata",
   route: (line, destination) => `Linea ${line} per ${destination}`,
   openRoute: (line, destination) => `Apri il percorso della linea ${line} per ${destination}`,
@@ -44,7 +44,7 @@ const MAP_LABELS = {
 const MAP_CSS = `${location.pathname.includes("/html/") ? "../" : ""}js/vendor/leaflet/leaflet.css`;
 
 const MAP_CLOSE_ZOOM = 16;
-// "Vai al palo più vicino" si avvicina di più: il palo si deve trovare a occhio.
+// "Vai alla pensilina più vicina" si avvicina di più: la pensilina si deve trovare a occhio.
 const MAP_NEAR_ZOOM = 17.5;
 // Il raggio, in metri, della zona che resta a colori intorno alla fermata scelta.
 const MAP_FOCUS_METRES = 250;

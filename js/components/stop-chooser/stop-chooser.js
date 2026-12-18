@@ -1,6 +1,6 @@
 /* <stop-chooser> — il campo di ricerca che galleggia sulla mappa, come in
    app-as-is/cerca-mappa/. È uno dei modi di U01 (knowledge-base/specs/stop-arrivals-view.md)
-   per arrivare a una fermata: per nome, per vicinanza, per il numero scritto sul palo. Come
+   per arrivare a una fermata: per nome, per vicinanza, per il numero scritto sulla pensilina. Come
    nell'app ATM trova anche per linea e per indirizzo, e i risultati sono divisi per tipo
    (app-as-is/mac-2026-12-01/ricerca-risultati): una linea apre il suo dettaglio, un indirizzo
    porta alla fermata più vicina. Un percorso non lo chiede mai: quello è
@@ -22,7 +22,7 @@ const CHOOSER_LABELS = {
   noneSaved: "Non hai ancora preferiti. Salva fermate, linee o percorsi con la stella.",
   towards: (names) => `verso ${names.slice(0, 2).join(", ")}${names.length > 2 ? ` e altre ${names.length - 2}` : ""}`,
   nearest: (name, metres) => `Fermata più vicina: ${name}, a ${metres < 1000 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1)} km`}`,
-  sign: (code) => `Palo ${code}`,
+  sign: (code) => `Pensilina ${code}`,
   line: (line) => `Linea ${line}`,
   metres: (m) => (m < 20 ? "Sei qui" : m < 1000 ? `${Math.round(m)} m da te` : `${(m / 1000).toFixed(1)} km da te`),
   nothing: "Nessuna fermata, linea o indirizzo trovato."
@@ -34,14 +34,14 @@ function plainText(text) {
 }
 
 /* Perché una fermata corrisponde a quello che è scritto: null se non corrisponde, altrimenti
-   la linea che l'ha fatta trovare, o "" se è il nome, l'indirizzo o il palo. */
+   la linea che l'ha fatta trovare, o "" se è il nome, l'indirizzo o la pensilina. */
 function stopMatches(stop, text) {
   const query = plainText(text);
   if (query === "") return "";
   const wanted = query.replace(/^linea\s+/, "");
   const line = stop.lines.find((l) => plainText(l.line) === wanted);
   if (line) return line.line;
-  const code = query.replace(/^palo\s+/, "");
+  const code = query.replace(/^(pensilina|palina|palo)\s+/, "");
   const found = plainText(stop.name).includes(query) || plainText(stop.place).includes(query) || stop.code.startsWith(code);
   return found ? "" : null;
 }
@@ -335,7 +335,7 @@ class StopChooser extends HTMLElement {
     const got = stopMatches(stop, text);
     if (got !== want) console.error(`stop-chooser: "${text}" dà ${got} invece di ${want}`);
   };
-  is("citta", ""); is("via ro", ""); is("1537", ""); is("palo 15372", ""); is("m3", "M3"); is("linea 9", "9"); is("37", null); is("", "");
+  is("citta", ""); is("via ro", ""); is("1537", ""); is("palo 15372", ""); is("pensilina 15372", ""); is("m3", "M3"); is("linea 9", "9"); is("37", null); is("", "");
   const entry = { line: "90", terminals: ["Isonzo", "Lotto"] };
   for (const [text, want] of [["9", true], ["linea 90", true], ["lotto", true], ["0", false], ["lo", false]]) {
     if (lineMatches(entry, text) !== want) console.error(`stop-chooser: la linea 90 con "${text}" non dà ${want}`);

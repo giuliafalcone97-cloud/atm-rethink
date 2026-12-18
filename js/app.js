@@ -60,6 +60,9 @@ if (document.body.dataset.view === "arrivals") {
   // E in che verso, se la linea passa in tutti e due. Null = il primo che la fermata dichiara.
   let chosenWay = null;
   let putAway = false;
+  /* Chi arriva chiedendo una fermata precisa vede quella sola: le schede delle altre
+     fermate non servono a chi è già lì (owner, 18/12/2026). */
+  let asked = false;
   /* Il foglio della fermata ha tre altezze, come i bottom sheet delle reference: "peek"
      è la sola scheda della fermata, "half" lascia vedere la mappa, "full" la copre quasi
      tutta. Il trascinamento le attraversa; le misure stanno in css/style.css.
@@ -76,6 +79,7 @@ if (document.body.dataset.view === "arrivals") {
     chosenLine = came.get("line");
     chosenWay = came.get("dest");
     putAway = true;
+    asked = true;
     sheetAt = "half";
     // Da una linea si torna a quella linea.
     if (came.get("from") === "line") {
@@ -123,7 +127,7 @@ if (document.body.dataset.view === "arrivals") {
     if (ticketFirst) { chrome.dataset.here = new URLSearchParams({ position: position.id }); return; }
 
     carousel.planTo = (id) => `html/route.html?${new URLSearchParams({ position: position.id, stop: id, from: "stop" })}`;
-    carousel.show(MOCK_STOPS, position, stop ? stop.id : null);
+    carousel.show(asked && stop ? [stop] : MOCK_STOPS, position, stop ? stop.id : null);
     search.show(MOCK_STOPS, position);
     document.body.dataset.sheet = sheetAt;
     const here = new URLSearchParams({ position: position.id, ...(stop && { stop: stop.id }) });
@@ -257,7 +261,7 @@ if (document.body.dataset.view === "arrivals") {
   positionPicker.addEventListener("change", () => {
     chosenStopId = null;
     chosenLine = chosenWay = null;
-    putAway = false;
+    putAway = asked = false;
     chrome.removeAttribute("back");
     sheetBefore = sheetAt = "peek";
     map.closeRoute();

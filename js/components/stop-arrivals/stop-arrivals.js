@@ -416,7 +416,7 @@ class StopArrivals extends HTMLElement {
    js/waiting-time.js. */
 (function checkArrivalsData() {
   for (const stop of MOCK_STOPS) {
-    if (!stop.code) console.error(`data/stops-and-arrivals.js: la fermata "${stop.id}" non ha il numero del palo`);
+    if (!stop.code) console.error(`data/stops-and-arrivals.js: la fermata "${stop.id}" non ha il numero della pensilina`);
     for (const line of stop.lines) {
       if (!line.destination) {
         console.error(`data/stops-and-arrivals.js: ${stop.id} / ${line.line} non dice dove va`);

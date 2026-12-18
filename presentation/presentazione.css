@@ -308,4 +308,4 @@ blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size
 }
 
 /* La riga che dice cosa fare col telefono dopo aver premuto un bottone. */
-.come { margin: 10px 0 0; font-size: 13px; color: var(--muto); }
+.come { margin: 14px 0 10px; font-size: 13px; color: var(--muto); }
