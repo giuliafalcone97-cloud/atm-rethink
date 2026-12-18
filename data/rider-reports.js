@@ -6,8 +6,9 @@
    data/commuter-profile.js, così il finto non invecchia: la finestra della spec è mezz'ora, e
    oltre quella una segnalazione non si mostra più.
 
-   `answer` usa le stesse parole del componente: yes/no per "è appena passato", empty/normal/full
-   per "quanto è pieno". Il verso conta: la stessa linea nell'altro senso è un'altra domanda. */
+   `answer` usa le stesse parole del componente: yes/no per "è appena passato",
+   calm/crowded/uneasy per "com'è a bordo". Il verso conta: la stessa linea nell'altro senso è
+   un'altra domanda. */
 
 const MOCK_RIDER_REPORTS = [
   /* La 9 verso Porta Genova a Porta Romana: è la linea di cui l'app non sa dire il tempo
@@ -22,8 +23,8 @@ const MOCK_RIDER_REPORTS = [
   /* Una sola segnalazione sulla M3: sotto la soglia, non si mostra. Serve a far vedere che la
      soglia esiste. */
   { kind: "passed", line: "M3", destination: "Comasina", answer: "yes", minutesAgo: 3 },
-  /* Quanto è pieno: il tram delle 8 del mattino. */
-  { kind: "crowding", line: "9", destination: "Porta Genova FS", answer: "full", minutesAgo: 5 },
-  { kind: "crowding", line: "9", destination: "Porta Genova FS", answer: "full", minutesAgo: 9 },
-  { kind: "crowding", line: "9", destination: "Porta Genova FS", answer: "normal", minutesAgo: 24 }
+  /* Com'è a bordo: il tram delle 8 del mattino, pieno ma senza problemi. */
+  { kind: "onboard", line: "9", destination: "Porta Genova FS", answer: "crowded", minutesAgo: 5 },
+  { kind: "onboard", line: "9", destination: "Porta Genova FS", answer: "crowded", minutesAgo: 9 },
+  { kind: "onboard", line: "9", destination: "Porta Genova FS", answer: "calm", minutesAgo: 24 }
 ];

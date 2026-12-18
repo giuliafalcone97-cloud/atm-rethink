@@ -5,7 +5,8 @@
      kind="passed"     il mezzo è appena passato? Va dove l'app ammette di non sapere quando
                        passa (U04, U05 di waiting-time-reliability-states.md) e sulla pagina
                        dell'arrivo. Chi è alla fermata lo dice a chi aspetta.
-     kind="crowding"   quanto è pieno il mezzo in arrivo, per chi lo prende dopo.
+     kind="onboard"    com'è stare a bordo del mezzo in arrivo, per chi lo prende dopo. Si
+                       chiede della corsa, mai di chi c'è sopra.
 
    La risposta resta nel browser, come i preferiti (js/favourites.js), e torna indietro a chi
    l'ha data: per mezz'ora al suo posto si legge quello che ha detto, così il comando non è una
@@ -38,18 +39,24 @@ const SERVICE_ASK_LABELS = {
     said: { yes: "Hai detto che il mezzo era appena passato.", no: "Hai detto che non era ancora passato." },
     thanks: "Grazie: l'abbiamo registrato."
   },
-  crowding: {
-    question: (line) => `Quanto è pieno il ${line}?`,
-    why: "Il servizio non lo misura: tu lo vedi.",
-    answers: { empty: "Vuoto", normal: "Normale", full: "Pieno" },
-    said: { empty: "Hai detto che era vuoto.", normal: "Hai detto che era normale.", full: "Hai detto che era pieno." },
+  /* Si chiede com'è stare a bordo, non quanto è pieno: nelle interviste nessuno parla di
+     affollamento in sé, parlano di come si sta. Veronica dice che le dà ansia sia strapieno
+     sia troppo vuoto, Riccardo racconta la persona ubriaca sul bus di notte. "Vuoto" come
+     risposta buona sarebbe una risposta sbagliata alla loro domanda (18/12/2026).
+     La domanda è sulla corsa, mai su chi c'è a bordo: vedi i confini nella spec. */
+  onboard: {
+    question: (line) => `Com'è a bordo del ${line}?`,
+    why: "Il servizio non lo misura: tu sei lì.",
+    answers: { calm: "Tranquillo", crowded: "Affollato", uneasy: "A disagio" },
+    said: { calm: "Hai detto che era tranquillo.", crowded: "Hai detto che era affollato.", uneasy: "Hai detto che non ci stavi a tuo agio." },
     thanks: "Grazie: l'abbiamo registrato."
   },
   // Quando l'hai detto: le stesse parole dell'età di un tempo, in <stop-arrivals>.
   ago: (seconds) => (seconds < 60 ? "poco fa" : `${Math.round(seconds / 60)} min fa`),
   /* Una riga sola per quello che dicono gli altri: chi parla (chi è lì, non il servizio),
      i conti e quando. Due righe dicevano la stessa cosa e rubavano spazio ai passaggi. */
-  others: "Chi è alla fermata, non il servizio"
+  others: "Chi è alla fermata, non il servizio",
+  othersOnboard: "Chi c'è a bordo, non il servizio"
 };
 
 /* Due segnalazioni: il minimo per dire "gli altri". Una sola sarebbe una persona sola che parla
@@ -115,7 +122,7 @@ class ServiceAsk extends HTMLElement {
   }
 
   get kind() {
-    return this.getAttribute("kind") === "crowding" ? "crowding" : "passed";
+    return this.getAttribute("kind") === "onboard" ? "onboard" : "passed";
   }
 
   el(tag, cls, text) {
@@ -163,7 +170,7 @@ class ServiceAsk extends HTMLElement {
         .map(([id, word]) => `${word} ${others.counts[id]}`)
         .join(" · ");
       box.prepend(this.el("p", "ask__others",
-        `${SERVICE_ASK_LABELS.others} — ${words} · ${SERVICE_ASK_LABELS.ago(others.lastMinutes * 60)}`));
+        `${this.kind === "onboard" ? SERVICE_ASK_LABELS.othersOnboard : SERVICE_ASK_LABELS.others} — ${words} · ${SERVICE_ASK_LABELS.ago(others.lastMinutes * 60)}`));
     }
 
     this.shadowRoot.replaceChildren(this.styleTag(), box);

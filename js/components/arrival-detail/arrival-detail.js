@@ -59,9 +59,9 @@ class ArrivalDetail extends HTMLElement {
     this.timeline.show({ lines: [arrival] }, arrival.line);
     const notices = document.createElement("line-notices");
     this.table = this.el("section", "box");
-    // Le due domande a chi è lì: se il mezzo è passato e quanto è pieno. Sono <service-ask>,
+    // Le due domande a chi è lì: se il mezzo è passato e com'è a bordo. Sono <service-ask>,
     // lo stesso componente che la schermata degli arrivi usa dove l'app non sa il tempo.
-    const asks = ["passed", "crowding"].map((kind) => {
+    const asks = ["passed", "onboard"].map((kind) => {
       const ask = document.createElement("service-ask");
       ask.setAttribute("kind", kind);
       return ask;
