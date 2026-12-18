@@ -310,6 +310,10 @@ if (document.body.dataset.view === "arrivals") {
   });
 
   render();
+
+  /* Il percorso si può chiedere già aperto dall'indirizzo: route=1. Serve a far vedere questo
+     stato senza doverlo cercare sulla mappa, nella presentazione e nelle prove. */
+  if (came.get("route") === "1") map.openRoute();
 } else if (document.body.dataset.view === "pass") {
   const ticket = document.querySelector("ticket-access");
   const outcome = document.querySelector("validation-outcome");
