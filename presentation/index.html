@@ -13,6 +13,8 @@
 
     <div class="telefono">
       <iframe class="telefono__schermo" title="Il prototipo, navigabile" src="about:blank"></iframe>
+      <!-- Sopra il prototipo vivo, ferma, per la copertina: non ogni capitolo ce l'ha. -->
+      <img class="telefono__splash" alt="" hidden>
       <div class="telefono__barra">
         <button class="telefono__torna" type="button">Rimetti la schermata di questo capitolo</button>
         <button class="telefono__chiudi" type="button">Chiudi</button>
@@ -25,7 +27,8 @@
     <div class="mazzo" tabindex="0" aria-label="Capitoli della presentazione. Usa le frecce.">
 
       <section class="lastra" data-side="center" data-phone="right"
-               data-screen="html/home.html?position=cinque-giornate&rig=off&forget=1">
+               data-screen="html/home.html?position=cinque-giornate&rig=off&forget=1"
+               data-splash="prima/splash-atm.png">
         <div class="testo">
           <p class="occhiello">TAG · ottobre–dicembre 2026</p>
           <h1 class="titolone">ATM,<br>ripensata.</h1>

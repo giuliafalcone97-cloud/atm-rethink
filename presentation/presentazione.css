@@ -64,13 +64,16 @@ html, body {
   top: 50%; left: 50%;
   z-index: 2;
   display: grid;
+  grid-template-columns: 1fr;
   justify-items: center;
   gap: 14px;
   transform: translate(calc(-50% + var(--telefono-x)), -50%) scale(var(--telefono-s));
   opacity: var(--telefono-o);
   transition: transform .75s cubic-bezier(.65, 0, .35, 1), opacity .45s ease;
 }
-.telefono__schermo {
+.telefono__schermo, .telefono__splash {
+  grid-row: 1;
+  grid-column: 1;
   width: 390px;
   height: min(844px, 86vh);
   border: 0;
@@ -78,6 +81,8 @@ html, body {
   background: #fff;
   box-shadow: 0 0 0 10px #05070b, 0 0 0 11px #2c3850, 0 40px 90px -20px rgba(0,0,0,.8);
 }
+/* Sopra il prototipo vivo: una schermata ferma, per la copertina. */
+.telefono__splash { object-fit: cover; }
 .telefono__barra { display: flex; gap: 10px; }
 .telefono__chiudi { display: none; }
 .telefono__torna, .telefono__chiudi {
@@ -289,7 +294,7 @@ blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size
     transition: transform .4s cubic-bezier(.3, 0, .2, 1);
   }
   .stage.telefono-aperto .telefono { transform: none; pointer-events: auto; }
-  .telefono__schermo { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+  .telefono__schermo, .telefono__splash { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
   .telefono__barra { justify-content: space-between; padding: 12px 16px; }
   .telefono__torna, .telefono__chiudi { opacity: 1; display: block; }
   .telefono__chiudi { font-weight: 700; color: var(--testo); }

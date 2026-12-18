@@ -10,6 +10,7 @@ const stage = document.querySelector(".stage");
 const mazzo = document.querySelector(".mazzo");
 const lastre = [...document.querySelectorAll(".lastra")];
 const schermo = document.querySelector(".telefono__schermo");
+const splash = document.querySelector(".telefono__splash");
 const torna = document.querySelector(".telefono__torna");
 const apri = document.querySelector(".apri");
 const chiudi = document.querySelector(".telefono__chiudi");
@@ -40,6 +41,9 @@ function attiva_(i) {
   stage.dataset.phone = lastra.dataset.phone || "right";
   // Cambiando capitolo lo schermo aperto si chiude: il capitolo nuovo si legge, non si guarda.
   stage.classList.remove("telefono-aperto");
+  // Una ferma sopra il prototipo vivo, solo dove la lastra la chiede: la copertina, non il resto.
+  splash.hidden = !lastra.dataset.splash;
+  if (lastra.dataset.splash) splash.src = lastra.dataset.splash;
   carica(lastra.dataset.screen);
   [...pallini.children].forEach((b, n) => b.setAttribute("aria-current", String(n === i)));
 }
@@ -121,6 +125,9 @@ mazzo.focus();
     if (!lati.has(lato)) console.error(`presentazione: la lastra ${i} chiede il telefono a "${lato}"`);
     if (lato !== "hidden" && !lastra.dataset.screen) {
       console.error(`presentazione: la lastra ${i} mostra il telefono ma non dice quale schermata`);
+    }
+    if (lastra.dataset.splash && !/\.(png|jpg|jpeg|webp)$/i.test(lastra.dataset.splash)) {
+      console.error(`presentazione: la lastra ${i} chiede uno splash che non è un'immagine: ${lastra.dataset.splash}`);
     }
   }
   for (const b of document.querySelectorAll("button[data-screen]")) {
