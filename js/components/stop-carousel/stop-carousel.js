@@ -1,13 +1,17 @@
 /* <stop-carousel> — le fermate come schede affiancate, dalla più vicina: moodboard/18.
 
    La scheda al centro è la fermata scelta. Scorrendo, appena un'altra scheda passa al centro
-   la fermata cambia e la mappa parte insieme alla scheda, come nella registrazione. Il bordo
-   della scheda accanto resta in vista: è quello che dice che ce ne sono altre.
+   la fermata cambia sotto, nel foglio — ma non sulla mappa: la mappa resta dov'è finché non
+   si conferma con un tocco, perché rincorrere ogni scheda che passa il centro rendeva lo
+   scroll poco fluido (owner, 18/12/2026). Il bordo della scheda accanto resta in vista: è
+   quello che dice che ce ne sono altre.
 
    `planTo(id)`, che dà la pagina, porta a Calcola percorso da quella fermata.
-   `show(stops, position, selectedId)` la riempie; scorrere lancia `stop-chosen` con l'id, e
-   "Orari" lancia `open-sheet`. Si scorre col dito, trascinando col mouse, toccando
-   la scheda accanto, o con le frecce della tastiera.
+   `show(stops, position, selectedId)` la riempie; scorrere lancia `stop-chosen` con l'id (per
+   tutto quello che non è la mappa); un tocco esplicito — sulla scheda, su "Orari" o con le
+   frecce — lancia anche `stop-confirmed`, che la mappa sola ascolta. "Orari" lancia anche
+   `open-sheet`. Si scorre col dito, trascinando col mouse, toccando la scheda accanto, o con
+   le frecce della tastiera.
 
    Autosufficiente come da spec 00 R03: JavaScript, CSS e marcatura in questo file solo,
    shadow DOM, solo token globali. */
@@ -125,6 +129,7 @@ class StopCarousel extends HTMLElement {
       e.stopPropagation();
       // Ferma la propagazione verso il tocco della scheda: la conferma tocca a noi dirla.
       this.choose(index);
+      this.confirm(index);
       this.dispatchEvent(new CustomEvent("open-sheet", { bubbles: true }));
     });
 
@@ -193,15 +198,12 @@ class StopCarousel extends HTMLElement {
       if (index === this.target) this.target = null;
       return;
     }
-    // Lo scroll sceglie solo in vista: la mappa resta dov'è finché non si tocca una scheda o
-    // si usano le frecce, invece di rincorrere ogni scheda che passa il centro (owner,
-    // 18/12/2026, "il puntatore della mappa non cambia finché non clicco").
-    if (index !== this.current) {
-      this.current = index;
-      this.mark();
-    }
+    // Lo scroll segue il dito e porta con sé quello che c'è sotto la scheda (owner,
+    // 18/12/2026): solo la mappa aspetta un tocco esplicito, più sotto.
+    if (index !== this.current) this.choose(index);
   }
 
+  /* Cambia quello che c'è sotto la scheda al centro — tutto, tranne la mappa. */
   choose(index) {
     this.current = index;
     this.mark();
@@ -211,11 +213,17 @@ class StopCarousel extends HTMLElement {
     this.dispatchEvent(new CustomEvent("stop-chosen", { detail: { stopId }, bubbles: true }));
   }
 
+  /* L'unico momento in cui la mappa si muove: un tocco, non uno scroll che passa di lì. */
+  confirm(index) {
+    this.dispatchEvent(
+      new CustomEvent("stop-confirmed", { detail: { stopId: this.items[index].stop.id }, bubbles: true })
+    );
+  }
+
   pick(index) {
     if (index < 0 || index >= this.items.length) return;
-    // Il tocco conferma sempre, anche sulla scheda che lo scroll aveva già portata al centro:
-    // è lei il "clicco" che la mappa aspettava.
     this.choose(index);
+    this.confirm(index);
     this.settle(true);
   }
 

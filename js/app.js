@@ -55,6 +55,9 @@ if (document.body.dataset.view === "arrivals") {
 
   // What the person chose themselves, kept apart from what the first view decided.
   let chosenStopId = null;
+  // La fermata su cui la mappa è ferma: cambia solo con una scelta confermata (un tocco), mai
+  // da sola dietro allo scroll della fila di schede (owner, 18/12/2026).
+  let mapStopId = null;
   // Quale linea occupa il posto grande. Null = quella che decide il primo sguardo.
   let chosenLine = null;
   // E in che verso, se la linea passa in tutti e due. Null = il primo che la fermata dichiara.
@@ -73,7 +76,7 @@ if (document.body.dataset.view === "arrivals") {
   // Tornando da Calcola percorso si è ancora dove si era, sulla stessa fermata.
   const came = new URLSearchParams(location.search);
   if (MOCK_STOPS.some((s) => s.id === came.get("stop"))) {
-    chosenStopId = came.get("stop");
+    chosenStopId = mapStopId = came.get("stop");
     // Chi ha chiesto una fermata vuole quella: il titolo non le passa davanti. E se arriva da
     // una linea, quella linea davanti.
     chosenLine = came.get("line");
@@ -123,7 +126,16 @@ if (document.body.dataset.view === "arrivals") {
     // Il verso scelto davanti all'altro, per tutto quello che legge la fermata in ordine.
     const seen = stop && { ...stop, lines: [...stop.lines].sort((a, b) => (b.destination === chosenWay) - (a.destination === chosenWay)) };
     const arrival = stop ? seen.lines.find((l) => l.line === (lead || stop.lines[0].line)) || stop.lines[0] : null;
-    map.show(MOCK_STOPS, position, stop ? stop.id : null, arrival);
+    // La mappa resta sulla fermata confermata, non su quella che la fila sta solo scorrendo
+    // davanti agli occhi (owner, 18/12/2026, `stop-confirmed` di <stop-carousel>).
+    const arrivalOf = (s) => {
+      const l = (chosenLine && s.lines.some((x) => x.line === chosenLine) ? chosenLine : null) || usualLineAt(MOCK_PROFILE, s.id);
+      return [...s.lines].sort((a, b) => (b.destination === chosenWay) - (a.destination === chosenWay)).find((x) => x.line === l) || s.lines[0];
+    };
+    // Non "|| stop": prima di ogni conferma la mappa segue il primo sguardo, non lo scroll
+    // non confermato, che avrebbe già spostato `stop`.
+    const mapStop = (mapStopId && MOCK_STOPS.find((s) => s.id === mapStopId)) || view.stop;
+    map.show(MOCK_STOPS, position, mapStop ? mapStop.id : null, mapStop ? (mapStop === stop ? arrival : arrivalOf(mapStop)) : null);
     if (ticketFirst) { chrome.dataset.here = new URLSearchParams({ position: position.id }); return; }
 
     carousel.planTo = (id) => `html/route.html?${new URLSearchParams({ position: position.id, stop: id, from: "stop" })}`;
@@ -272,7 +284,7 @@ if (document.body.dataset.view === "arrivals") {
   covered.observe(flag);
 
   positionPicker.addEventListener("change", () => {
-    chosenStopId = null;
+    chosenStopId = mapStopId = null;
     chosenLine = chosenWay = null;
     putAway = asked = false;
     chrome.removeAttribute("back");
@@ -301,9 +313,22 @@ if (document.body.dataset.view === "arrivals") {
     useTimer = setTimeout(() => recordStopUse(MOCK_PROFILE, chosenStopId), 800);
     render();
   };
-  map.addEventListener("stop-chosen", chooseStop);
+  // Dalla mappa o dalla ricerca una fermata si sceglie e si conferma nello stesso gesto:
+  // niente scorrimento di mezzo, niente attesa. Solo dalla fila di schede le due cose si
+  // separano (`stop-confirmed`, più sotto): lì si passa davanti a una fermata anche solo
+  // scorrendo, e non è detto che sia quella che si vuole sulla mappa.
+  const chooseAndConfirmStop = (event) => {
+    chooseStop(event);
+    mapStopId = event.detail.stopId;
+    render();
+  };
+  map.addEventListener("stop-chosen", chooseAndConfirmStop);
   carousel.addEventListener("stop-chosen", chooseStop);
-  search.addEventListener("stop-chosen", chooseStop);
+  carousel.addEventListener("stop-confirmed", (event) => {
+    mapStopId = event.detail.stopId;
+    render();
+  });
+  search.addEventListener("stop-chosen", chooseAndConfirmStop);
   ticket.addEventListener("put-away", () => {
     putAway = true;
     render();
