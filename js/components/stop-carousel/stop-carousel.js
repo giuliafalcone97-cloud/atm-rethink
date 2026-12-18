@@ -60,6 +60,7 @@ class StopCarousel extends HTMLElement {
 
   disconnectedCallback() {
     this.watcher.disconnect();
+    clearTimeout(this.settling);
   }
 
   show(stops, position, selectedId) {
@@ -78,6 +79,9 @@ class StopCarousel extends HTMLElement {
     const index = Math.max(0, ordered.findIndex((o) => o.stop.id === selectedId));
     const moved = index !== this.current;
     this.current = index;
+    // Qui la scelta arriva da fuori (la mappa, o un primo show): la fila non deve rimandarla
+    // indietro quando lo scroll si ferma.
+    this.lastChosenId = ordered[index]?.stop.id;
     this.mark();
     if (rebuilt || moved) this.settle(!rebuilt);
   }
@@ -188,19 +192,28 @@ class StopCarousel extends HTMLElement {
       if (index === this.target) this.target = null;
       return;
     }
-    if (index !== this.current) this.choose(index);
+    // Mentre scorre, la fila segue solo il dito: nessuno aspetta la mappa, e la mappa aspetta
+    // che la fila si fermi, invece di rincorrere ogni scheda che passa (owner, 18/12/2026).
+    if (index !== this.current) {
+      this.current = index;
+      this.mark();
+    }
+    clearTimeout(this.settling);
+    this.settling = setTimeout(() => this.choose(this.current), 120);
   }
 
   choose(index) {
     this.current = index;
     this.mark();
-    this.dispatchEvent(
-      new CustomEvent("stop-chosen", { detail: { stopId: this.items[index].stop.id }, bubbles: true })
-    );
+    const stopId = this.items[index].stop.id;
+    if (stopId === this.lastChosenId) return;
+    this.lastChosenId = stopId;
+    this.dispatchEvent(new CustomEvent("stop-chosen", { detail: { stopId }, bubbles: true }));
   }
 
   pick(index) {
     if (index < 0 || index >= this.items.length) return;
+    clearTimeout(this.settling);
     if (index !== this.current) this.choose(index);
     this.settle(true);
   }
