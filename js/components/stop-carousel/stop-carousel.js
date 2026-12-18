@@ -60,7 +60,6 @@ class StopCarousel extends HTMLElement {
 
   disconnectedCallback() {
     this.watcher.disconnect();
-    clearTimeout(this.settling);
   }
 
   show(stops, position, selectedId) {
@@ -124,6 +123,8 @@ class StopCarousel extends HTMLElement {
     open.addEventListener("click", (e) => {
       if (index !== this.current) return; // sulla scheda accanto il tocco la porta al centro
       e.stopPropagation();
+      // Ferma la propagazione verso il tocco della scheda: la conferma tocca a noi dirla.
+      this.choose(index);
       this.dispatchEvent(new CustomEvent("open-sheet", { bubbles: true }));
     });
 
@@ -192,14 +193,13 @@ class StopCarousel extends HTMLElement {
       if (index === this.target) this.target = null;
       return;
     }
-    // Mentre scorre, la fila segue solo il dito: nessuno aspetta la mappa, e la mappa aspetta
-    // che la fila si fermi, invece di rincorrere ogni scheda che passa (owner, 18/12/2026).
+    // Lo scroll sceglie solo in vista: la mappa resta dov'è finché non si tocca una scheda o
+    // si usano le frecce, invece di rincorrere ogni scheda che passa il centro (owner,
+    // 18/12/2026, "il puntatore della mappa non cambia finché non clicco").
     if (index !== this.current) {
       this.current = index;
       this.mark();
     }
-    clearTimeout(this.settling);
-    this.settling = setTimeout(() => this.choose(this.current), 120);
   }
 
   choose(index) {
@@ -213,8 +213,9 @@ class StopCarousel extends HTMLElement {
 
   pick(index) {
     if (index < 0 || index >= this.items.length) return;
-    clearTimeout(this.settling);
-    if (index !== this.current) this.choose(index);
+    // Il tocco conferma sempre, anche sulla scheda che lo scroll aveva già portata al centro:
+    // è lei il "clicco" che la mappa aspettava.
+    this.choose(index);
     this.settle(true);
   }
 
