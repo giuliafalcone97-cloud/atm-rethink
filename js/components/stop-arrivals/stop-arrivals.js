@@ -324,10 +324,12 @@ class StopArrivals extends HTMLElement {
       }
       .lead__line { color: var(--muted); font-size: var(--text-size-body); margin-top: var(--space-xs); }
       .notices { display: block; margin-bottom: var(--space-lg); }
-      /* Il blocco della linea: le sue cose una sotto l'altra, vicine fra loro e staccate dal
-         resto. Niente cornice, perché una cornice vuota resterebbe disegnata quando la linea
-         non ha né avvisi né domanda: è la distanza a dire che stanno insieme. */
-      .about { display: grid; gap: var(--space-sm); margin-bottom: var(--space-md); }
+      /* Il blocco della linea: le sue cose una sotto l'altra, staccate dal resto. Niente
+         cornice, perché una cornice vuota resterebbe disegnata quando la linea non ha né
+         avvisi né domanda. Il distacco fra l'avviso e la domanda era troppo stretto, i due
+         si confondevano in un'unica massa di testo (18/12/2026): ora quanto fra due blocchi
+         diversi altrove in questo file (.lead, .notices). */
+      .about { display: grid; gap: var(--space-lg); margin-bottom: var(--space-md); }
       .context { display: block; margin: calc(-1 * var(--space-sm)) 0 var(--space-lg); }
       :host([lead-only]) .context { margin-bottom: 0; }
 
