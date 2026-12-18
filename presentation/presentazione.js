@@ -11,6 +11,10 @@ const mazzo = document.querySelector(".mazzo");
 const lastre = [...document.querySelectorAll(".lastra")];
 const schermo = document.querySelector(".telefono__schermo");
 const torna = document.querySelector(".telefono__torna");
+const apri = document.querySelector(".apri");
+const chiudi = document.querySelector(".telefono__chiudi");
+// Su schermo stretto il prototipo è uno schermo che si apre, non un riquadro accanto al testo.
+const stretto = matchMedia("(max-width: 1100px)");
 const pallini = document.querySelector(".pallini");
 const prima = document.querySelector(".prima");
 
@@ -34,6 +38,8 @@ function attiva_(i) {
   const lastra = lastre[i];
   lastre.forEach((l, n) => l.classList.toggle("viva", n === i));
   stage.dataset.phone = lastra.dataset.phone || "right";
+  // Cambiando capitolo lo schermo aperto si chiude: il capitolo nuovo si legge, non si guarda.
+  stage.classList.remove("telefono-aperto");
   carica(lastra.dataset.screen);
   [...pallini.children].forEach((b, n) => b.setAttribute("aria-current", String(n === i)));
 }
@@ -61,7 +67,11 @@ lastre.forEach((l) => osservatore.observe(l));
    che servono mentre si parla, per non cercarla a mano davanti a tutti. */
 document.addEventListener("click", (e) => {
   const vaiSchermata = e.target.closest("[data-screen]");
-  if (vaiSchermata && vaiSchermata.tagName === "BUTTON") carica(vaiSchermata.dataset.screen);
+  if (vaiSchermata && vaiSchermata.tagName === "BUTTON") {
+    carica(vaiSchermata.dataset.screen);
+    // Su schermo stretto una scorciatoia che non apre niente sembra un bottone rotto.
+    if (stretto.matches) stage.classList.add("telefono-aperto");
+  }
 
   const vediPrima = e.target.closest("[data-prima]");
   if (vediPrima) {
@@ -73,6 +83,9 @@ document.addEventListener("click", (e) => {
 });
 prima.addEventListener("click", (e) => { if (e.target === prima || e.target.closest(".prima__chiudi")) prima.close(); });
 
+apri.addEventListener("click", () => stage.classList.add("telefono-aperto"));
+chiudi.addEventListener("click", () => stage.classList.remove("telefono-aperto"));
+
 torna.addEventListener("click", () => {
   schermo.src = "about:blank";
   carica(lastre[attiva].dataset.screen);
@@ -81,6 +94,11 @@ torna.addEventListener("click", () => {
 /* Le frecce: con il trackpad, davanti a una stanza, si sbaglia capitolo. */
 addEventListener("keydown", (e) => {
   if (prima.open) return;
+  if (e.key === "Escape" && stage.classList.contains("telefono-aperto")) {
+    stage.classList.remove("telefono-aperto");
+    return;
+  }
+  if (stage.classList.contains("telefono-aperto")) return;
   const dentroIlTelefono = document.activeElement === schermo;
   if (dentroIlTelefono) return;
   const avanti = ["ArrowDown", "ArrowRight", "PageDown", " "];
@@ -116,4 +134,8 @@ mazzo.focus();
     if (!b.dataset.nota) console.error(`presentazione: manca la didascalia di ${b.dataset.prima}`);
   }
   if (lastre.length !== pallini.children.length) console.error("presentazione: pallini e lastre non coincidono");
+  // Su schermo stretto il prototipo si raggiunge solo da questi tre: se mancano, non si raggiunge.
+  for (const [nome, el] of [["apri", apri], ["chiudi", chiudi], ["torna", torna]]) {
+    if (!el) console.error(`presentazione: manca il bottone "${nome}"`);
+  }
 })();

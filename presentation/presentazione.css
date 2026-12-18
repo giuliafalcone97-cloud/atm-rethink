@@ -29,6 +29,7 @@ html, body {
 }
 
 .stage { position: relative; height: 100%; width: 100%; overflow: hidden; }
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
 
 /* ---- sfondo dinamico: tre macchie che si spostano piano ---- */
 
@@ -77,7 +78,9 @@ html, body {
   background: #fff;
   box-shadow: 0 0 0 10px #05070b, 0 0 0 11px #2c3850, 0 40px 90px -20px rgba(0,0,0,.8);
 }
-.telefono__torna {
+.telefono__barra { display: flex; gap: 10px; }
+.telefono__chiudi { display: none; }
+.telefono__torna, .telefono__chiudi {
   border: 1px solid rgba(255,255,255,.18);
   background: rgba(255,255,255,.06);
   color: var(--muto);
@@ -90,7 +93,7 @@ html, body {
   transition: opacity .25s;
 }
 .telefono:hover .telefono__torna, .telefono__torna:focus-visible { opacity: 1; }
-.telefono__torna:hover { color: var(--testo); border-color: rgba(255,255,255,.4); }
+.telefono__torna:hover, .telefono__chiudi:hover { color: var(--testo); border-color: rgba(255,255,255,.4); }
 
 .stage[data-phone="right"]  { --telefono-x:  26vw; --telefono-s: 1;   --telefono-o: 1; }
 .stage[data-phone="left"]   { --telefono-x: -26vw; --telefono-s: 1;   --telefono-o: 1; }
@@ -190,11 +193,28 @@ blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size
 .azioni button:focus-visible, .pallini button:focus-visible, .telefono__torna:focus-visible,
 .prima__chiudi:focus-visible { outline: 2px solid var(--accento-2); outline-offset: 3px; }
 
+.apri {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: 50%; bottom: 46px;
+  transform: translateX(-50%);
+  border: 0;
+  background: var(--accento);
+  color: #fff;
+  font: 700 15px/1 var(--display);
+  padding: 15px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 12px 30px -8px rgba(0,0,0,.7);
+}
+
 /* ---- i pallini ---- */
 
 .pallini {
   position: absolute;
-  z-index: 3;
+  /* Sopra la sfumatura del fondo, altrimenti su telefono spariscono dentro di essa. */
+  z-index: 4;
   left: 50%; bottom: 22px;
   transform: translateX(-50%);
   display: flex;
@@ -223,10 +243,61 @@ blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size
 
 /* ---- schermi stretti: il telefono non ci sta accanto al testo ---- */
 
+/* ---- schermo stretto: il telefono non ci sta accanto al testo ----
+   Il testo prende tutta la larghezza e il prototipo diventa uno schermo che si apre:
+   resta lo stesso riquadro, quindi dove si era si resta anche dopo averlo chiuso. */
+
 @media (max-width: 1100px) {
-  .telefono { display: none; }
-  .testo, .lastra[data-side="center"] .testo { width: min(46ch, 90vw); }
-  .lastra { justify-content: center; }
+  .lastra {
+    /* La lastra cresce col suo testo: su uno schermo basso, centrata, si taglierebbe. */
+    height: auto;
+    min-height: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 13vh 6vw 150px;
+  }
+  .mazzo { scroll-snap-type: y proximity; }
+  .testo, .lastra[data-side="center"] .testo { width: 100%; }
+  .lastra[data-side="center"][data-phone="right"],
+  .lastra[data-side="center"][data-phone="left"] { padding-left: 6vw; padding-right: 6vw; }
+
+  .apri { display: block; }
+  .stage[data-phone="hidden"] .apri { display: none; }
+  /* Il bottone galleggia sul testo che scorre: senza terra sotto, di lato ci finisce sopra. */
+  .stage::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    left: 0; right: 0; bottom: 0;
+    height: 150px;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--ink) 18%, rgba(14, 19, 28, .86) 52%, transparent);
+  }
+  .stage[data-phone="hidden"]::after { height: 90px; }
+
+  .telefono {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--ink);
+    opacity: 1;
+    transform: translateY(100%);
+    transition: transform .4s cubic-bezier(.3, 0, .2, 1);
+  }
+  .stage.telefono-aperto .telefono { transform: none; pointer-events: auto; }
+  .telefono__schermo { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+  .telefono__barra { justify-content: space-between; padding: 12px 16px; }
+  .telefono__torna, .telefono__chiudi { opacity: 1; display: block; }
+  .telefono__chiudi { font-weight: 700; color: var(--testo); }
+}
+
+@media (max-width: 1100px) and (max-height: 720px) {
+  /* Telefono girato di lato: il testo ha poca altezza, i titoli calano. */
+  .lastra { padding-top: 7vh; padding-bottom: 130px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
