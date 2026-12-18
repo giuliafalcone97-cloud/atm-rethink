@@ -58,7 +58,7 @@ class CompanionTickets extends HTMLElement {
        biglietti già chiesti, da riempire. Vale solo all'apertura: "Paga per altre
        persone" riporta a zero. */
     const asked = Number(new URLSearchParams(location.search).get("tickets"));
-    if (Number.isInteger(asked) && asked >= 1 && asked <= 9) this.others = Array(asked).fill("");
+    if (Number.isInteger(asked) && asked >= 1 && asked <= 9) this.others = Array(asked).fill(MOCK_PROFILE.phone);
     this.attachShadow({ mode: "open" });
     this.render();
   }
@@ -79,7 +79,10 @@ class CompanionTickets extends HTMLElement {
   }
 
   step(by) {
-    if (by > 0) this.others.push("");
+    // Precompilato con il recapito dell'account: il biglietto arriva di default sullo stesso
+    // telefono di chi paga, da far vedere di persona a chi non ha un recapito suo (owner,
+    // 18/12/2026). Resta un campo, non un vincolo: si cambia per mandarlo altrove.
+    if (by > 0) this.others.push(MOCK_PROFILE.phone);
     else this.others.pop();
     this.render();
     // Aggiunto un biglietto si scrive dove va; toltone uno si resta sul pulsante, se c'è ancora.

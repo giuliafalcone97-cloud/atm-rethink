@@ -9,6 +9,10 @@
 
 const MOCK_PROFILE = {
   name: "Teresa Raschetti",
+  // Il recapito di chi usa il prototipo: precompila il campo di "paga per chi è con te",
+  // così il biglietto arriva di default sul suo stesso telefono, da mostrare di persona a chi
+  // non ha l'app (owner, 18/12/2026).
+  phone: "+39 348 502 1174",
   uses: [
     { stopId: "porta-romana", line: "M3", minutesAgo: 960 },
     { stopId: "porta-romana", line: "M3", minutesAgo: 2400 },
