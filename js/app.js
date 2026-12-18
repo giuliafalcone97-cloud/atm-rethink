@@ -239,14 +239,27 @@ if (document.body.dataset.view === "arrivals") {
   // La vista del percorso vuole la mappa grande: il foglio si abbassa, e tornando indietro
   // riprende l'altezza che aveva.
   let sheetBefore = "half";
+  /* L'occhiello della scheda nel foglio dice a cosa serve la scheda adesso: il carosello non
+     sa né della mappa né della ricerca, quindi glielo diciamo da qui. */
+  let routeOpen = false;
+  let searching = false;
+  const sayMode = () => carousel.setMode(searching ? "search" : routeOpen ? "route" : null);
   map.addEventListener("route-open", () => {
     sheetBefore = sheetAt;
     document.body.classList.add("route-open");
+    routeOpen = true;
+    sayMode();
     goTo("peek");
   });
   map.addEventListener("route-close", () => {
     document.body.classList.remove("route-open");
+    routeOpen = false;
+    sayMode();
     goTo(sheetBefore);
+  });
+  search.addEventListener("searching", (event) => {
+    searching = event.detail.open;
+    sayMode();
   });
   // Aprire gli arrivi vuol dire aver finito di guardare il percorso.
   carousel.addEventListener("open-sheet", () => {

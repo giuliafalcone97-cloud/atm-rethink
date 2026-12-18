@@ -15,6 +15,7 @@
 const CAROUSEL_LABELS = {
   group: "Fermate vicine: scorri per cambiare fermata",
   alone: "La fermata che hai cercato",
+  route: "La fermata da cui parti",
   nearest: "La fermata più vicina a te",
   other: (n) => `${n}ª fermata più vicina`,
   sign: (code) => `Pensilina ${code}`,
@@ -70,7 +71,7 @@ class StopCarousel extends HTMLElement {
     if (rebuilt) {
       this.signature = signature;
       this.items = ordered;
-      this.track.replaceChildren(...ordered.map((o, i) => this.card(o, i, ordered.length)));
+      this.track.replaceChildren(...ordered.map((o, i) => this.card(o, i)));
       // Una fermata sola non è una fila da scorrere, e non è detto che sia la più vicina.
       this.track.setAttribute("aria-label", ordered.length === 1 ? CAROUSEL_LABELS.alone : CAROUSEL_LABELS.group);
     }
@@ -81,7 +82,7 @@ class StopCarousel extends HTMLElement {
     if (rebuilt || moved) this.settle(!rebuilt);
   }
 
-  card({ stop, metres }, index, total) {
+  card({ stop, metres }, index) {
     const card = document.createElement("article");
     card.className = "card";
     const text = (tag, cls, value) => {
@@ -125,7 +126,7 @@ class StopCarousel extends HTMLElement {
     card.append(
       star,
       plan,
-      text("p", "eyebrow", total === 1 ? CAROUSEL_LABELS.alone : index === 0 ? CAROUSEL_LABELS.nearest : CAROUSEL_LABELS.other(index + 1)),
+      text("p", "eyebrow", this.eyebrow(index)),
       name,
       text("p", "place", stop.place),
       text("p", "place", `${CAROUSEL_LABELS.distance(metres)} · ${CAROUSEL_LABELS.sign(stop.code)}`),
@@ -134,6 +135,23 @@ class StopCarousel extends HTMLElement {
     );
     card.addEventListener("click", () => this.pick(index));
     return card;
+  }
+
+  /* L'occhiello dice a cosa serve la scheda adesso: la fermata trovata, quella da cui parte
+     il percorso aperto sulla mappa, o niente mentre si sta cercando un'altra fermata — lì la
+     scheda sotto non è la risposta a niente (owner, 18/12/2026). */
+  setMode(mode) {
+    this.mode = mode;
+    if (!this.track) return;
+    [...this.track.children].forEach((card, i) => { card.querySelector(".eyebrow").textContent = this.eyebrow(i); });
+  }
+
+  eyebrow(index) {
+    const L = CAROUSEL_LABELS;
+    if (this.mode === "search") return "";
+    if (this.mode === "route") return L.route;
+    if (this.items.length === 1) return L.alone;
+    return index === 0 ? L.nearest : L.other(index + 1);
   }
 
   mark() {
@@ -225,6 +243,8 @@ class StopCarousel extends HTMLElement {
       .plan:focus-visible { outline: var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
       .name { padding-right: 18px; }
       .eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+      /* Senza occhiello la scheda non lascia il buco dove stava. */
+      .eyebrow:empty { display: none; }
       .name { font-size: var(--text-size-head); font-weight: var(--weight-title); line-height: 1.2; letter-spacing: var(--tracking-title); margin-top: 2px; }
       .place { padding-right: 24px; color: var(--muted); font-size: var(--text-size-small); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       /* Linee e azione servono quando la scheda è tutto quello che resta del foglio; con il

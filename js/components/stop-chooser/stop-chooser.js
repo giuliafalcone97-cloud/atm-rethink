@@ -101,7 +101,7 @@ class StopChooser extends HTMLElement {
     const lines = [...LINE_NETWORK.values()].filter((entry) => lineMatches(entry, wanted));
     const addresses = MOCK_ADDRESSES.filter((a) => plainText(a.name).includes(wanted));
 
-    this.list.hidden = false;
+    this.setOpen(true);
     // Senza niente di scritto si sceglie fra quello che è vicino e quello che si è salvato
     // (moodboard/3, style.md regola 4).
     if (!wanted) {
@@ -252,7 +252,15 @@ class StopChooser extends HTMLElement {
   }
 
   close() {
-    this.list.hidden = true;
+    this.setOpen(false);
+  }
+
+  /* Chi sta intorno deve sapere quando l'elenco è aperto: mentre si cerca una fermata, quella
+     che si vede sotto non è la risposta a niente (owner, 18/12/2026). */
+  setOpen(open) {
+    if (this.list.hidden === !open) return;
+    this.list.hidden = !open;
+    this.dispatchEvent(new CustomEvent("searching", { detail: { open }, bubbles: true }));
   }
 
   styleTag() {
