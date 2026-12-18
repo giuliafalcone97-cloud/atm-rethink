@@ -17,7 +17,7 @@
    global tokens only. Vanilla, no library, no build step (foundation.md §2). */
 
 const DISRUPTION_LABELS = {
-  title: "Cosa sta succedendo qui",
+  title: "Avvisi",
   // La forma breve, per la riga che galleggia sulla mappa.
   compact: (what, lines) => `${what} · ${lines.join(", ")}`,
   compactMore: (n) => `+${n}`,
@@ -146,7 +146,7 @@ class DisruptionNotices extends HTMLElement {
   noticeCard({ disruption, line }) {
     const text = (tag, className, value) => Object.assign(document.createElement(tag), { className, textContent: value });
     const card = document.createElement("details");
-    card.className = "notice";
+    card.className = "notice" + (disruption.kind === "sciopero" ? " notice--sciopero" : "");
     // Rifacendo la schermata resta aperto quello che si stava leggendo.
     const key = `${disruption.id}|${line}`;
     this.opened ??= new Set();
@@ -235,6 +235,10 @@ class DisruptionNotices extends HTMLElement {
       }
       .what { font-weight: 600; }
       .sub { color: var(--muted); font-size: var(--text-size-small); }
+      /* Uno sciopero riguarda chiunque prenda quella linea, non solo chi è alla fermata
+         adesso: più pieno degli altri avvisi, come .notice--now in <notices-list>. */
+      .notice--sciopero { background: var(--warn-bg); border-color: var(--warn); }
+      .notice--sciopero .sub { color: var(--text); }
       /* Dentro il blocco di una linea la scheda prende lo spazio che toglie ai passaggi: si
          stringe il più possibile, e cosa succede e perché stanno su una riga sola. Resta
          tutto quello che la spec chiede, in meno centimetri (17/12/2026). */

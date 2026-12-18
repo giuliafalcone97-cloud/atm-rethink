@@ -17,6 +17,9 @@ const MOCK_DISRUPTIONS = [
   {
     id: "sciopero-12-novembre",
     inForce: true,
+    // Uno sciopero pesa più di un cantiere o di una linea ferma: il suo avviso si fa notare
+    // di più fra gli altri (18/12/2026).
+    kind: "sciopero",
     cause: "Sciopero del personale, dalle 18:00 alle 22:00",
     whatHappens: "Alcune corse potrebbero essere cancellate",
     more: "Prima delle 18:00 e dopo le 22:00 il servizio è regolare.",
