@@ -501,4 +501,15 @@ if (document.body.dataset.view === "arrivals") {
   const fromSearch = ["cerca", "viaggia"].includes(came.get("via"));
   if (fromSearch) chrome.setAttribute("tab", "cerca");
   chrome.setAttribute("back", `${fromSearch ? "../index.html" : "home.html"}?${came}`);
+} else if (document.body.dataset.view === "plugin") {
+  // ATM dentro l'app di un altro: l'interruttore mostra lo stesso percorso senza e con il
+  // livello. ?layer=off apre la pagina già senza, per metterli uno accanto all'altro.
+  const route = document.querySelector("plugin-route");
+  const layerSwitch = document.getElementById("layer-switch");
+  const setLayer = (on) => {
+    route.setAttribute("layer", on ? "on" : "off");
+    layerSwitch.checked = on;
+  };
+  setLayer(SETUP.get("layer") !== "off");
+  layerSwitch.addEventListener("change", () => setLayer(layerSwitch.checked));
 }

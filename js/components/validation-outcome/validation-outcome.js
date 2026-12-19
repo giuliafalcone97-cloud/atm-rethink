@@ -266,7 +266,8 @@ class ValidationOutcome extends HTMLElement {
         height: 100%;
         width: 100%;
         background: var(--text);
-        transform-origin: left;
+        /* Si consuma da sinistra a destra: il movimento segue il verso di lettura. */
+        transform-origin: right;
         animation: runout var(--wait) linear 1 forwards;
       }
 

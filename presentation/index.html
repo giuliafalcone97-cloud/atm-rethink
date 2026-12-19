@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ATM, ripensata — presentazione</title>
+  <title>Ripensare l'app ATM — presentazione</title>
   <link rel="stylesheet" href="presentazione.css">
 </head>
 <body>
@@ -31,34 +31,32 @@
                data-splash="prima/splash-atm.png">
         <div class="testo">
           <p class="occhiello">TAG · ottobre–dicembre 2026</p>
-          <h1 class="titolone">ATM,<br>ripensata.</h1>
-          <p class="lancio">Quattro interviste. Una mattina ai tornelli in un giorno di sciopero.
-            Novantacinque recensioni. E quattro problemi.</p>
+          <h1 class="titolone">Ripensare<br>l'app ATM.</h1>
+          <p class="lancio">Basato su 4 interviste, osservazione sul campo ai tornelli durante uno
+            sciopero<br>e 95 recensioni.</p>
           <p class="scorri">Scorri ↓</p>
         </div>
       </section>
 
       <section class="lastra" data-side="left" data-phone="right"
-               data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off&forget=1">
+               data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=M3&sheet=full&rig=off&forget=1">
         <div class="testo">
-          <p class="occhiello">Painpoint 1</p>
+          <p class="occhiello">Painpoint 1 · L'incertezza alla pensilina</p>
           <h2 class="titolone">Fra quanto passa<br>il mio mezzo?</h2>
-          <blockquote>“… [è] molto fastidioso quando leggi che mancano 2 minuti ma poi compare la scritta ricalcolo.”
+          <blockquote><p>“È molto fastidioso leggere [che il mezzo arriverà tra] 2 minuti e poi vedere
+            [scritto] «ricalcolo».”</p>
             <cite>Teresa · user interview</cite></blockquote>
-          <p class="glossa">Il tempo è stimato ma crea frustrazione quando non rispecchia la realtà.
-            I 2 minuti passano, il mezzo non arriva, e al suo posto compare «ricalcolo».</p>
           <p class="dato">Il 26% dei milanesi aspetta più di venti minuti alla fermata.</p>
-          <p class="risposta">ATM sa dove sono i propri mezzi e può calcolare i tempi di attesa.<br>
-            <b>Affidabilità del dato.</b><br>
-            <b>Chiarezza del dato.</b><br>
-            <b>Tracking sulle corse.</b></p>
+          <p class="risposta"><b>Chiarezza</b><br>
+            <b>Affidabilità del dato</b><br>
+            <b>Segnalazioni sul posto</b></p>
           <ul class="punti">
-            <li>Accanto al tempo: <b>confermato</b> o <b>approssimativo</b>, e da quando —
-              <i>aggiornato 16 s fa</i>.</li>
-            <li>Al posto di «ricalcolo»: <i>«Sono arrivate nuove informazioni. Un attimo fa il
-              tempo era 4 min.»</i></li>
-            <li>E se nessun tempo tiene, lo chiede a chi è alla fermata:
-              <i>«Il 9 è appena passato da qui?»</i></li>
+            <li><b>Chiarezza del dato.</b> Schermata con i passaggi in arrivo a quella pensilina.</li>
+            <li><b>Affidabilità del dato.</b> L'app distingue tra orario confermato e stimato, e
+              indica a quando risale l'ultimo aggiornamento.</li>
+            <li><b>Segnalazioni in tempo reale.</b> Se la centrale è in ritardo, l'app chiede a chi è
+              già alla pensilina: <i>«Il 9 è appena passato da qui?»</i>, aggiornando lo stato per
+              tutti.</li>
           </ul>
           <p class="azioni">
             <button type="button" data-screen="html/arrival.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off">L'orario della linea</button>
@@ -71,19 +69,25 @@
       <section class="lastra" data-side="right" data-phone="left"
                data-screen="html/home.html?position=cinque-giornate&rig=off">
         <div class="testo">
-          <p class="occhiello">Painpoint 2</p>
-          <h2 class="titolone">L'app non<br>suggerisce una<br>soluzione.</h2>
-          <blockquote>“Non sapere se si tratta di pochi minuti o di un problema che rende più
-            conveniente cambiare percorso.” <cite>Alessandra · user interview</cite></blockquote>
-          <p class="glossa">“Se poi sono proprio disperata magari capisco su internet su
-            Instagram qualcosa.” <i>— Veronica, quando una linea va lenta</i></p>
-          <p class="dato">Nessuna si lamenta del disservizio. Si lamentano di dover organizzare o
-            ripensare il tragitto da sole, in pochi minuti: vengono lasciate sole a decidere, ed è
-            un carico cognitivo alto. Quello che vorrebbero è una soluzione veloce e semplice.</p>
-          <p class="risposta">Il problema non è avere informazioni. È averle <b>più puntuali</b>.</p>
+          <p class="occhiello">Painpoint 2 · I disagi e la sicurezza</p>
+          <h2 class="titolone">Sapere cosa<br>aspettarsi prima<br>di salire.</h2>
+          <blockquote><p>“Se poi sono proprio disperata, magari capisco su internet, su Instagram,
+            qualcosa.”</p>
+            <cite>Veronica · user interview</cite></blockquote>
+          <p class="glossa">Quando c'è un'interruzione del servizio (es. «il 4 salta tra Niguarda e
+            Parco Nord»), l'app mostra un testo generico: chi non conosce la zona non sa se il
+            proprio tragitto è coinvolto. Non è disponibile nessuna indicazione sulle condizioni del
+            mezzo.</p>
+          <blockquote><p>“Fastidioso su alcuni mezzi come la 90/91/92 la presenza specialmente di notte
+            di persone ubriache a bordo, gente molesta o maleodorante.”</p>
+            <cite>Riccardo · user interview</cite></blockquote>
+          <p class="risposta">L'avviso indica <b>la causa</b> e <b>la durata</b>, sulla linea
+            interessata.</p>
           <ul class="punti">
-            <li>L'avviso dice la causa e quanto dura.</li>
-            <li>Sta attaccato alla linea dove sei già.</li>
+            <li><b>Causa e durata.</b> Motivo dell'interruzione e tempo previsto, sulla linea a cui
+              si riferiscono. Gli avvisi che non toccano il tragitto non vengono mostrati.</li>
+            <li><b>Segnalazioni dai passeggeri.</b> Chi è a bordo o alla fermata può inviare un
+              riscontro rapido sulle condizioni del mezzo, per esempio l'affollamento.</li>
           </ul>
           <p class="azioni">
             <button type="button" data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off">L'avviso sulla linea</button>
@@ -96,82 +100,49 @@
       <section class="lastra" data-side="left" data-phone="right"
                data-screen="html/pass.html?show=1&gate=lettura-rapida&rig=off">
         <div class="testo">
-          <p class="occhiello">Painpoint 3 · intervista, osservazione e recensioni</p>
-          <h2 class="titolone">Al varco.</h2>
-          <blockquote>“Davanti ai tornelli l'app non funziona e si finisce per pagare con la carta.”
+          <p class="occhiello">Painpoint 3 · Biglietti e tornelli</p>
+          <h2 class="titolone">Al varco: passare<br>senza fare coda.</h2>
+          <blockquote><p>“Davanti ai tornelli l'app non legge e finisci per pagare con la carta.”</p>
             <cite>recensione App Store · 1° agosto 2026</cite></blockquote>
-          <p class="glossa">Chi ha la tessera in tasca passa e basta. La coda la fanno i telefoni, e
-            non per un motivo solo: la luminosità bassa, il codice presentato male, il wallet che
-            propone la carta di pagamento al posto dell'abbonamento — e chi tira fuori il telefono
-            quando è già al varco.</p>
-          <p class="risposta">Su quest'ultimo l'app può tutto: <b>il titolo è pronto prima che tu
-            arrivi.</b></p>
+          <blockquote><p>“Puoi pagare solo un biglietto a persona… ero con i miei, dovevo pagare il
+            biglietto per tutti e potevo pagarlo solo letteralmente per me stessa.”</p>
+            <cite>Veronica · user interview</cite></blockquote>
+          <p class="risposta">Il titolo di viaggio è pronto <b>prima di arrivare al tornello</b>,
+            anche per chi viaggia con te.</p>
           <ul class="punti">
-            <li>Viene avanti da solo vicino alla stazione, e resta finché non lo metti via tu.</li>
-            <li>Un passo per averlo pronto, corsa del carnet compresa. Nessun banner davanti.</li>
-            <li>L'esito si vede subito: letto, non letto, sto leggendo.</li>
+            <li><b>Biglietto pronto all'uso.</b> Nessun banner davanti al codice; l'istruzione d'uso
+              è accanto al codice.</li>
+            <li><b>Biglietti per chi è con te.</b> Selettore numerico e un recapito, email o
+              telefono, per l'invio.</li>
           </ul>
-          <p class="dato">Il lettore lento non lo risolve il design. Il resto sì.</p>
-          <p class="come">Scegli come risponde il tornello, poi tocca il codice nel telefono: è il gesto di passare.</p>
+          <p class="come">Scegli come risponde il tornello, poi tocca il codice nel telefono per simulare il passaggio.</p>
           <p class="azioni">
             <button type="button" data-screen="html/pass.html?show=1&gate=lettura-rapida&rig=off">Legge subito</button>
             <button type="button" data-screen="html/pass.html?show=1&gate=non-letto&rig=off">Non legge</button>
             <button type="button" data-screen="html/pass.html?show=1&gate=risposta-oltre-i-3-secondi&rig=off">Ci mette più di 3 secondi</button>
+            <button type="button" data-screen="html/companions.html?tickets=2&rig=off">Chi è con te</button>
+            <button type="button" data-prima="prima/biglietti-oggi.png"
+                    data-nota="L'app di oggi: prima del biglietto si scelgono le zone, almeno due, in tre passaggi.">Com'è oggi</button>
           </p>
         </div>
       </section>
 
       <section class="lastra" data-side="right" data-phone="left"
-               data-screen="html/companions.html?tickets=2&rig=off">
+               data-screen="html/lines.html?rig=off">
         <div class="testo">
-          <p class="occhiello">Painpoint 4 · intervista e recensioni</p>
-          <h2 class="titolone">Un titolo per chi<br>viaggia con te.</h2>
-          <blockquote>“Puoi pagare solo un biglietto a persona… ero con i miei, dovevo pagare il
-            biglietto per tutti e potevo pagarlo solo letteralmente per me stessa.”
-            <cite>Veronica · user interview</cite></blockquote>
-          <p class="glossa">Non è l'acquisto: è il tornello. Il contactless vale una corsa per carta,
-            quindi i suoi genitori hanno dovuto pagare ognuno con la propria. E dal 1° gennaio 2026
-            il biglietto di carta, che si comprava per tutti in una volta, non c'è più.</p>
-          <p class="risposta">Paghi per chi viaggia con te. <b>Ognuno riceve il suo, sul suo
-            telefono.</b></p>
-          <ul class="punti">
-            <li>Dici quanti biglietti, non chi sono: i nomi di chi viaggia con te non li chiedo.</li>
-            <li>Senza un recapito non emetto niente e non ti faccio pagare. E se un biglietto non arriva, te lo dico.</li>
-          </ul>
-          <p class="azioni">
-            <button type="button" data-screen="html/pass.html?ticket=no-connection&rig=off">E senza rete?</button>
-          </p>
-        </div>
-      </section>
-
-      <section class="lastra" data-side="left" data-phone="right"
-               data-screen="index.html?position=cinque-giornate&stop=porta-romana&line=9&sheet=full&rig=off">
-        <div class="testo">
-          <p class="occhiello">Quello che non ho risolto</p>
-          <h2 class="titolone">«Ok, ma<br>riguarda me?»</h2>
-          <p class="glossa">L'avviso dice che il 4 salta una corsa fra Niguarda e Parco Nord. Io so
-            dove salgo e dove scendo, non dove sono quelle due fermate: per capire se il mio pezzo
-            di linea era dentro o fuori ho dovuto aprire Google Maps.</p>
-          <p class="risposta">L'avviso dice la causa e quanto dura.<br>
-            <b>Non dice dove.</b></p>
-          <ul class="punti">
-            <li>La tratta interrotta va <b>disegnata sulla mappa</b>, non scritta in due nomi di
-              fermata che devi sapere a memoria.</li>
-            <li>E un avviso che non tocca il tuo percorso non dovrebbe fermarti: oggi li vedi tutti,
-              uguali.</li>
-          </ul>
-          <p class="dato">Restano fuori dal design: il lettore lento al tornello, e il sistema dietro
-            — «anche se fai la UX bella, si inceppa». E il prototipo non è ancora stato messo davanti
-            a nessuno: i copioni di test sono scritti, le sessioni no.</p>
+          <p class="occhiello">Prossima modifica</p>
+          <h2 class="titolone">L'avviso solo<br>a chi passa dal<br>tratto interrotto.</h2>
+          <p class="risposta">Se c'è un'interruzione su una linea, l'utente ne viene a conoscenza
+            <b>solo se passerà per quel tratto</b>.</p>
+          <p class="glossa">Oggi l'avviso è scritto in forma generica, uguale per chiunque usi quella
+            linea: chi non attraversa il tratto interrotto lo legge comunque.</p>
         </div>
       </section>
 
       <section class="lastra" data-side="center" data-phone="hidden">
         <div class="testo">
-          <p class="occhiello">In una frase</p>
-          <h2 class="titolone">L'app non<br>accompagna il viaggio.<br>Interviene quando<br>si rompe.</h2>
-          <p class="lancio">Per questo non ho aggiunto funzioni. Ho fatto in modo che, nel momento in
-            cui viene aperta, dica la verità su quello che sa e su quello che non sa.</p>
+          <p class="occhiello">Conclusioni</p>
+          <h2 class="titolone">Non un'app per<br>pianificare, ma uno<br>strumento rapido per<br>risolvere problemi<br>e timbrare.</h2>
         </div>
       </section>
 
